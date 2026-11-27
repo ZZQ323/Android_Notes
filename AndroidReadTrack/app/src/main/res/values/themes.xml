@@ -1,0 +1,21 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+      Base application theme.
+
+      这里**不能**用 NoActionBar 版本（Android Studio 新建工程默认给的就是
+      Theme.Material3.DayNight.NoActionBar）。原因是：没有 ActionBar 就没有标题栏，
+      OptionsMenu 虽然照样会回调 onCreateOptionsMenu，但**没有任何地方可以把它画出来**，
+      菜单项永远看不见，而且不报错、不崩溃 —— B5 就这么静默丢分。
+
+      两种解法，选一个：
+        1) 用带 ActionBar 的主题（本工程采用，改一个词就行）
+        2) 保留 NoActionBar，在布局里放一个 Toolbar，再在 Activity 里 setSupportActionBar(toolbar)
+      机考时间紧就选 1。
+    -->
+    <style name="Base.Theme.ReadTrack" parent="Theme.Material3.DayNight">
+        <!-- Customize your light theme here. -->
+        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    </style>
+
+    <style name="Theme.ReadTrack" parent="Base.Theme.ReadTrack" />
+</resources>

@@ -1,0 +1,91 @@
+# =============================================================================
+# Andriod-Notes 根 .gitignore
+#
+# 为什么需要这一份：仓库里有 6 个 Gradle 工程 + 一批课件 PDF。什么都不拦的话，
+# 第一次 `git add .` 会吞掉 261.7 MB / 3584 个文件，其中 154.8 MB（2980 个文件）
+# 是 Gradle 编译产物 —— 跑一次 assembleDebug 就能原样重新生成，入库毫无价值，
+# 只会让 clone 变慢、让 git 历史永久变胖（二进制文件删掉后仍留在历史里）。
+#
+# 和各子工程已有的 .gitignore 什么关系：Android Studio 在 AndroidReadTrack、
+# AndroidDemo、BMI-* 下都生成过一份，但那些只写了 `/build`（前导斜杠 = 只管自己
+# 这一层），而且管不到兄弟目录。根上这份是它们的超集，两层共存不冲突。
+#
+# 各条规则后面标了实测体积，方便判断"到底省下了什么"。
+# =============================================================================
+
+# ---------- Gradle / Android 编译产物（实测 154.8 MB / 2980 文件，最大的一块）----------
+# 不加前导斜杠 => 匹配任意层级，所有子工程的 app/build、根 build 一起拦住
+build/
+# Gradle 自己的缓存与增量编译状态（实测 7.7 MB / 176 文件）
+.gradle/
+.kotlin/
+# Android Studio 的性能快照与测试录制
+captures/
+# NDK / CMake 产物（本工程没有 C++，写上是为了以后加了不用再改）
+.externalNativeBuild/
+.cxx/
+# 中间产物：dex 字节码、class 文件、资源打包中间件
+*.dex
+*.class
+*.ap_
+
+# ---------- APK / AAB：二进制、不可 diff、可重新生成（实测 23.9 MB / 4 文件）----------
+# 含 60209978_ZhanQuanZhuang_Assignment03/apk/ 里已交过 Canvas 的 3 个（各 5.97 MB）
+# 和 Assignment07/app-debug.apk（6 MB）。源码在仓库里，APK 用 build-all.bat 随时能重打。
+*.apk
+*.aab
+# 如果确实想把交过的 APK 留在仓库里当提交证据，取消下面这行的注释即可
+# （必须写在 *.apk 之后，gitignore 里后面的规则覆盖前面的）：
+# !60209978_ZhanQuanZhuang_Assignment03/apk/*.apk
+
+# 注意：*.jar 故意**不**拦。gradle/wrapper/gradle-wrapper.jar 必须入库，
+# 少了它别人 clone 下来连 ./gradlew 都跑不了。本仓库现有 7 个 jar，共 0.3 MB。
+
+# ---------- 机器相关文件（换台电脑必炸，绝不入库）----------
+# local.properties 里是**这台机器**的 Android SDK 绝对路径（sdk.dir=D:\...），
+# 别人 clone 过去路径对不上就构建失败；Android Studio 打开工程时会自己重新生成。
+# 本仓库现有 6 个，每个工程一份。
+local.properties
+# IntelliJ / Android Studio 的工程配置：含绝对路径、窗口布局、最近打开的文件，
+# 换机器全是噪音，还可能把本地路径泄露出去（实测 0.4 MB / 49 文件）
+.idea/
+*.iml
+
+# ---------- 签名与密钥（安全：一旦提交，历史里就永远擦不掉）----------
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# ---------- 日志 / 崩溃转储 / 临时文件 ----------
+*.log
+*.hprof
+*.tmp
+*.bak
+*.orig
+
+# ---------- 操作系统垃圾 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Python（AndroidExam 下的 check_acceptance.py / check_paper.py）----------
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---------- Qwen Code 会话临时目录（不是项目内容）----------
+.qwen/tmp/
+.qwen/worktrees/
+
+# ---------- 课件 PDF：默认**入库**（16 个 / 71.8 MB）----------
+# 拦掉上面那些之后，这是仓库里唯一剩下的体积大头，整个仓库约 75 MB。
+# 默认留下的理由：clone 下来就能离线翻课件和 lab 讲义，单个文件最大 9.62 MB，
+# 远低于 GitHub 单文件 100 MB 的硬上限，不会被拒。
+#
+# 但有一个风险要自己权衡：EE5415_MobileApnsDesignAndDevemt/Crouse 和 /labs 下
+# 是老师发布的课件，属于第三方版权材料。**如果这个仓库要设成 public**，
+# 请把下面两行取消注释，把它们排除在外（文件仍留在本地磁盘，只是不进 git）：
+# EE5415_MobileApnsDesignAndDevemt/Crouse/
+# EE5415_MobileApnsDesignAndDevemt/labs/

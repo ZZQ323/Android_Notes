@@ -1,0 +1,132 @@
+<resources>
+
+    <!-- ============================================================
+         B5-4 本地化：这个文件的字符串**名字和条数**必须与 values/strings.xml 完全一致。
+
+         为什么必须一致：values-zh 里少一条，系统不会报错，
+         它会静默回落到 values/strings.xml 的英文 —— 于是中文界面里夹一句英文，
+         编译期完全看不出来，只有真机切语言才暴露。这是本地化最阴的坑。
+         验收脚本 B5-2 就是逐条比对两边的 name 集合与条数。
+
+         占位符（%1$s / %2$d / %2$.1f）必须保持**数量和顺序**完全一致。
+         翻译时语序可以变（靠 %1$ %2$ 的位置编号重排），但一个都不能少、不能改类型：
+         英文用 %2$d 的地方中文写成 %2$s，运行时会抛 IllegalFormatConversionException。
+    ============================================================ -->
+
+    <!-- ========== 页面标题 ========== -->
+    <string name="app_name">阅读打卡</string>
+    <string name="main_title">添加一本书</string>
+    <string name="advice_title">阅读建议</string>
+    <string name="book_list_title">我的书架</string>
+
+    <!-- ========== 输入项标签 ========== -->
+    <string name="label_book_name">书名</string>
+    <string name="label_total_pages">总页数</string>
+    <string name="label_read_pages">已读页数</string>
+    <string name="label_note">备注</string>
+    <string name="label_rating">评分</string>
+    <string name="label_finished">已读完</string>
+    <string name="label_category">分类</string>
+
+    <!-- ========== 区块标题与空状态 ========== -->
+    <string name="continue_reading_title">继续阅读</string>
+    <string name="continue_reading_empty">还没有在读的书</string>
+    <string name="shelf_empty">还没有记录</string>
+    <string name="last_advice_none">还没有查看过建议</string>
+
+    <!-- ========== 输入提示 hint ========== -->
+    <string name="hint_book_name">例如：程序员修炼之道</string>
+    <string name="hint_pages">数字</string>
+    <string name="hint_note">任何值得记住的东西</string>
+    <string name="dialog_update_hint">新的已读页数</string>
+    <string name="dialog_search_hint">书名关键词</string>
+
+    <!-- ========== 四个分类 ========== -->
+    <string name="category_tech">技术</string>
+    <string name="category_novel">小说</string>
+    <string name="category_art">艺术</string>
+    <string name="category_programming">编程</string>
+
+    <!-- ========== 按钮与对话框动作 ========== -->
+    <string name="btn_save">保存这本书</string>
+    <string name="btn_shelf">我的书架</string>
+    <string name="btn_advice">阅读建议</string>
+    <string name="btn_done">完成</string>
+    <string name="action_undo">撤销</string>
+    <string name="action_mark_finished">标记为已读完</string>
+    <string name="action_close">关闭</string>
+    <string name="dialog_btn_ok">知道了</string>
+    <string name="not_implemented">尚未实现</string>
+
+    <!-- ========== 上下文菜单（长按列表项） ========== -->
+    <string name="ctx_update_progress">更新进度</string>
+    <string name="ctx_delete">删除</string>
+    <string name="ctx_cancel">取消</string>
+
+    <!-- ========== 选项菜单 ========== -->
+    <string name="menu_sync">同步到云端</string>
+    <string name="menu_export">导出备份</string>
+    <string name="menu_about">关于</string>
+    <string name="menu_search">搜索书名</string>
+    <string name="menu_show_all">显示全部</string>
+    <string name="menu_clear_all">清空全部数据</string>
+
+    <!-- ========== 状态与统计（带占位符） ========== -->
+    <string name="session_saved_count">本次已保存 %1$d 本书</string>
+    <string name="last_advice_title">上次查看建议：%1$s</string>
+    <string name="advice_meta" formatted="false">%1$s —— 已读 %2$d%%</string>
+    <string name="stats_summary" formatted="false">共 %1$d 本，平均评分 %2$.1f</string>
+    <string name="stats_category_line" formatted="false">%1$s：%2$d 本</string>
+    <string name="continue_reading_item" formatted="false">%1$s —— %2$d%%</string>
+    <string name="item_rating_format">%1$d / 5</string>
+    <string name="item_progress_format">%1$d%%</string>
+    <string name="search_state">当前筛选：%1$s</string>
+    <string name="dialog_update_total">总页数：%1$d</string>
+    <string name="detail_yes">是</string>
+    <string name="detail_no">否</string>
+    <string name="detail_note_empty">（无）</string>
+    <string name="book_detail_body" formatted="false">分类：%1$s\n页数：%2$d / %3$d（%4$d%%）\n评分：%5$d / 5\n已读完：%6$s\n备注：%7$s</string>
+
+    <!-- ========== 校验反馈 ========== -->
+    <string name="dialog_title_invalid">输入有误</string>
+    <string name="error_title_empty">书名不能为空或全是空格。</string>
+    <string name="error_total_pages">总页数必须是大于 0 的数字。</string>
+    <string name="error_read_pages">已读页数必须是数字。</string>
+    <string name="error_read_exceeds">已读页数不能超过总页数。已自动帮你勾选「已读完」。</string>
+    <string name="error_rating_zero">请至少给一颗星。</string>
+    <string name="error_pages_invalid">请输入 0 到总页数之间的数字。</string>
+    <string name="error_save_failed">保存失败，请重试。</string>
+    <string name="unknown_book">未命名</string>
+
+    <!-- ========== 操作结果提示 ========== -->
+    <string name="msg_saved" formatted="false">已保存 %1$s —— 进度 %2$d%%</string>
+    <string name="msg_deleted">已删除 %1$s</string>
+    <string name="msg_restored">已恢复 %1$s</string>
+    <string name="msg_updated" formatted="false">已更新 %1$s —— 当前 %2$d%%</string>
+    <string name="msg_marked_finished">已把 %1$s 标记为读完</string>
+    <string name="msg_cleared_all">已删除 %1$d 条记录</string>
+    <string name="msg_already_showing_all">当前已经在显示全部记录</string>
+
+    <!-- ========== 对话框标题与正文 ========== -->
+    <string name="dialog_update_title">更新已读页数</string>
+    <string name="dialog_search_title">按书名搜索</string>
+    <string name="dialog_delete_title">删除这本书？</string>
+    <string name="dialog_delete_message">%1$s 将从书架中移除。</string>
+    <string name="dialog_clear_title">清空全部数据？</string>
+    <string name="dialog_clear_message">全部 %1$d 条记录都会被删除，且无法恢复。</string>
+    <string name="dialog_about_title">关于</string>
+    <string name="dialog_about_message" formatted="false">%1$s v%2$s\n一个作为 EE5415 机考练习编写的阅读打卡应用。\n本次练习耗时：%3$s</string>
+    <string name="about_version">1.0</string>
+    <string name="about_practice_minutes">约 210 分钟</string>
+
+    <!-- ========== A5 建议文案：4 个分类 x 读完/没读完 = 8 种 ========== -->
+    <string name="advice_tech_reading" formatted="false">%1$s 是技术书，你读到了 %2$d%%。每天读一章，并且亲手把代码敲一遍 —— 技术书只有手指头走过了才算真的读过。</string>
+    <string name="advice_tech_finished">你读完了 %1$s。技术知识衰减很快：把你真正用到的三个要点写下来，一个月后再重读一遍这份清单。</string>
+    <string name="advice_novel_reading" formatted="false">%1$s 读到了 %2$d%%。小说需要成块的时间 —— 一次留出四十分钟，而不是在别的事情中间挤着读十页。</string>
+    <string name="advice_novel_finished">你读完了 %1$s。用三句话复述情节；复述不出来的那部分，就是你其实没读进去的部分。</string>
+    <string name="advice_art_reading" formatted="false">%1$s 读到了 %2$d%%。艺术书是视觉的 —— 每次阅读停下来一次，亲手临摹一幅图，而不是只读关于它的文字。</string>
+    <string name="advice_art_finished">你读完了 %1$s。从里面挑一件作品，做一张你自己的版本；这是艺术书唯一能改变你做事方式的路径。</string>
+    <string name="advice_programming_reading" formatted="false">%1$s 读到了 %2$d%%。编程书要把每段示例代码放进真实项目里跑 —— 只读不跑，感觉像学会了，其实没有。</string>
+    <string name="advice_programming_finished">你读完了 %1$s。现在合上书，用它做一个小东西，直到真的卡住了再去翻。</string>
+
+</resources>

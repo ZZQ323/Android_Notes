@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  B5-3：BookListActivity 自己的 OptionsMenu。
+  搜索书名 / 显示全部 / 清空全部数据（清空必须二次确认，见 BookListActivity）。
+
+  「搜索」和「显示全部」是一对互斥操作：
+  没在搜索时点「显示全部」什么也不会发生，在搜索状态时点「搜索」可以再改关键词。
+  真实项目里会用 onPrepareOptionsMenu 动态隐藏其中一项，
+  这里为了少一个概念，两项都常驻，点了没效果就 Toast 提示当前状态。
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/menu_search"
+        android:orderInCategory="10"
+        android:title="@string/menu_search"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/menu_show_all"
+        android:orderInCategory="20"
+        android:title="@string/menu_show_all"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_clear_all"
+        android:orderInCategory="30"
+        android:title="@string/menu_clear_all"
+        app:showAsAction="never" />
+
+</menu>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spinner 的数据源。前端类比：这就是你写在 data() 里的 options 数组。 -->
+    <string-array name="course_list">
+        <item>EE5415 Mobile Apps Design</item>
+        <item>CS5285 Intro to Cybersecurity</item>
+        <item>EE5609 Network Architecture</item>
+        <item>EE8403 ML for Signal Processing</item>
+    </string-array>
+</resources>

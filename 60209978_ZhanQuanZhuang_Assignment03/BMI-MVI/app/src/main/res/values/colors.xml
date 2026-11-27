@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Weight status colors -->
+    <color name="status_severe_underweight">#FF1565C0</color>
+    <color name="status_underweight">#FF64B5F6</color>
+    <color name="status_normal">#FF2E7D32</color>
+    <color name="status_overweight">#FFF9A825</color>
+    <color name="status_severe_overweight">#FFC62828</color>
+    <color name="status_obese">#FFEF6C00</color>
+
+    <!-- Card / warning backgrounds -->
+    <color name="card_background">#FFF5F5F5</color>
+    <color name="warning_underweight_bg">#FFE3F2FD</color>
+    <color name="warning_overweight_bg">#FFFFEBEE</color>
+    <color name="warning_border_under">#FF1565C0</color>
+    <color name="warning_border_over">#FFC62828</color>
+    <color name="warning_text">#FFB71C1C</color>
+    <color name="warning_text_under">#FF0D47A1</color>
+
+    <color name="page_background">#FFFFFFFF</color>
+    <color name="divider">#FFE0E0E0</color>
+</resources>

@@ -1,0 +1,59 @@
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+// Read local.properties for API key
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.newDataInputStream())
+}
+
+android {
+    namespace 'com.example.bmi_mvi'
+    compileSdk {
+        version = release(37)
+    }
+
+    defaultConfig {
+        applicationId "com.example.assignment_02_bmi"
+        minSdk 24
+        targetSdk 37
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // LLM API configuration - read from local.properties
+        buildConfigField "String", "LLM_API_KEY", "\"${localProperties.getProperty('llm.api.key', '')}\""
+        buildConfigField "String", "LLM_BASE_URL", "\"${localProperties.getProperty('llm.base.url', 'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1')}\""
+        buildConfigField "String", "LLM_MODEL", "\"${localProperties.getProperty('llm.model', 'qwen3.7-plus')}\""
+    }
+
+    buildTypes {
+        release {
+            optimization {
+                enable false
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}
+
+dependencies {
+    implementation libs.activity.ktx
+    implementation libs.appcompat
+    implementation libs.constraintlayout
+    implementation libs.material
+    testImplementation libs.junit
+    testImplementation 'org.json:json:20231013'
+    androidTestImplementation libs.espresso.core
+    androidTestImplementation libs.ext.junit
+}

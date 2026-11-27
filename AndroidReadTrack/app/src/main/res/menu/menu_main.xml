@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  B5-1：MainActivity 的 OptionsMenu（右上角菜单），至少 4 项。
+
+  showAsAction 三个取值的区别：
+    always  永远显示在标题栏上（占地方，多了会把标题挤没）
+    ifRoom  有位置就显示在标题栏，没位置就收进溢出菜单
+    never   一律收进溢出菜单（右上角那个三个点的按钮）
+  B5-4 要求「至少 1 项放在溢出菜单里」，所以这里只有第一项是 ifRoom，其余三项 never。
+  全部写 always 会被验收判不合格 —— 那等于没有溢出菜单。
+
+  android:orderInCategory 决定排列顺序，数字小的在前。不写就按文件里的先后顺序。
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/menu_shelf"
+        android:orderInCategory="10"
+        android:title="@string/btn_shelf"
+        app:showAsAction="ifRoom" />
+
+    <!-- C2「假同步与线程」的入口。B 段先放着，点了弹 Toast 说明未实现 -->
+    <item
+        android:id="@+id/menu_sync"
+        android:orderInCategory="20"
+        android:title="@string/menu_sync"
+        app:showAsAction="never" />
+
+    <!-- C5「导出与读回」的入口，同上 -->
+    <item
+        android:id="@+id/menu_export"
+        android:orderInCategory="30"
+        android:title="@string/menu_export"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_about"
+        android:orderInCategory="40"
+        android:title="@string/menu_about"
+        app:showAsAction="never" />
+
+</menu>

@@ -1,0 +1,83 @@
+<resources>
+    <string name="app_name">BMI Calculator</string>
+
+    <!-- Input section -->
+    <string name="title_inputs">Your Details</string>
+    <string name="hint_height">Height (cm)</string>
+    <string name="hint_weight">Weight (kg)</string>
+    <string name="hint_age">Age (years)</string>
+    <string name="label_gender">Gender</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_female">Female</string>
+    <string name="btn_calculate">Calculate BMI</string>
+
+    <!-- Errors -->
+    <string name="err_height">Please enter a valid height</string>
+    <string name="err_weight">Please enter a valid weight</string>
+    <string name="err_age">Please enter a valid age (6–120)</string>
+    <string name="err_gender">Please select a gender</string>
+
+    <!-- Result section -->
+    <string name="title_result_adult">Adult Result (BMI chart)</string>
+    <string name="title_result_child">Child Result (BMI-for-age chart)</string>
+    <string name="bmi_value_format">Your BMI: %1$.1f kg/m²</string>
+    <string name="child_subtitle_format">%1$s, age %2$d — BMI-for-age percentile chart</string>
+    <string name="adult_subtitle">WHO Western Pacific reference for Asian adults (age 19+)</string>
+
+    <!-- Category names -->
+    <string name="cat_severely_underweight">Severely Underweight</string>
+    <string name="cat_underweight">Underweight</string>
+    <string name="cat_normal">Normal Range</string>
+    <string name="cat_overweight">Overweight</string>
+    <string name="cat_severely_overweight">Severely Overweight</string>
+    <string name="cat_obese">Obese</string>
+
+    <!-- Category advice -->
+    <string name="advice_severely_underweight">Severely below the healthy range. Please consult a doctor.</string>
+    <string name="advice_underweight">Below the healthy range. Consider a balanced diet and see a doctor if needed.</string>
+    <string name="advice_normal">Great! You are in the healthy range.</string>
+    <string name="advice_overweight">Above the healthy range. Moderate risk of health problems.</string>
+    <string name="advice_severely_overweight">Severely above the healthy range. Please consult a doctor.</string>
+    <string name="advice_obese">High risk of heart disease, diabetes and other conditions.</string>
+
+    <!-- Warning banner -->
+    <string name="warning_severe">⚠ WARNING — severe weight status detected. Medical advice is strongly recommended.</string>
+
+    <!-- Reference tables shown in the result cards -->
+    <string name="ref_adult_title">Adult BMI chart (Asian adults)</string>
+    <string name="ref_adult_body">Obese: ≥ 25\nOverweight: 23.0 – 24.9\nNormal: 18.5 – 22.9\nUnderweight: &lt; 18.5</string>
+    <string name="ref_child_title">Child BMI-for-age chart (6–18 years)</string>
+    <string name="ref_child_body">Severely Overweight: ≥ 97th percentile\nOverweight: 90th – &lt;97th percentile\nAcceptable Weight: 5th – &lt;90th percentile\nUnderweight: 3rd – &lt;5th percentile\nSeverely Underweight: &lt; 3rd percentile</string>
+
+    <!-- Menu items -->
+    <string name="menu_about">About</string>
+    <string name="menu_reset">Reset</string>
+    <string name="menu_help">Help</string>
+    <string name="menu_settings">Settings</string>
+    
+    <!-- Context menu -->
+    <string name="context_clear">Clear this field</string>
+    <string name="context_paste">Paste</string>
+    
+    <!-- About dialog -->
+    <string name="about_title">About BMI Calculator</string>
+    <string name="about_message">BMI Calculator v3.0\n\nAssignment 07 - MVI + LLM + Persistence\n\nFeatures:\n• BMI calculation (adult &amp; child)\n• AI health suggestions\n• SharedPreferences auto-fill\n• SQLite history with trend chart</string>
+    
+    <!-- LLM / AI Health Suggestion -->
+    <string name="btn_get_ai_suggestion">Get AI Health Suggestion</string>
+    <string name="title_ai_suggestion">AI Health Suggestion</string>
+    <string name="ai_loading">Analyzing your health profile…</string>
+    <string name="ai_error">Failed to get AI suggestion. Please check your network and try again.</string>
+    <string name="ai_error_no_key">AI suggestion not available: API key not configured.</string>
+    <string name="ai_error_no_result">Please calculate your BMI first.</string>
+
+    <!-- History / Persistence -->
+    <string name="menu_history">BMI History</string>
+    <string name="title_history">BMI History</string>
+    <string name="title_bmi_trend">BMI Trend</string>
+    <string name="title_history_list">Records</string>
+    <string name="format_record_count">%1$d record(s)</string>
+    <string name="history_empty">No BMI records yet. Calculate your BMI to start tracking.</string>
+    <string name="btn_back">Back</string>
+    <string name="btn_insert_test_data">Insert Test Data (30 days)</string>
+</resources>

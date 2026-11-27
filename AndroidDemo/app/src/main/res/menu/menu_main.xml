@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Options Menu：ActionBar 右上角。showAsAction="ifRoom" 表示有位置就直接显示成图标/文字，
+  否则收进「三个点」溢出菜单。
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_history"
+        android:title="@string/menu_history"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_about"
+        android:title="@string/menu_about"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_api_doc"
+        android:title="@string/menu_api_doc"
+        app:showAsAction="never" />
+</menu>

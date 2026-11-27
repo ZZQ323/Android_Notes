@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Context Menu：长按某个 View 弹出的浮动菜单。
+  用法三步：registerForContextMenu(view) → onCreateContextMenu 里 inflate 这个文件
+  → onContextItemSelected 里处理点击。
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/ctx_fill_demo"
+        android:title="@string/ctx_fill_demo" />
+
+    <item
+        android:id="@+id/ctx_clear_input"
+        android:title="@string/ctx_clear_input" />
+</menu>

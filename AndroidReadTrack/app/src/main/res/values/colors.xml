@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="header_background">#FF263238</color>
+
+    <!--
+      B2-6：进度条颜色分三档。
+      为什么要分档：一根全是同一种颜色的进度条，用户看不出「哪几本快读完了」，
+      颜色分档之后扫一眼就知道该先读哪本 —— 这是「进度值必须随 progress 变化」的真正用意。
+      颜色一律写在 colors.xml 里，不在 Java 里写 Color.parseColor("#FF2E7D32")，
+      理由和字符串一样：以后要加 values-night 深色主题，只改资源文件就行。
+    -->
+    <color name="progress_low">#FFC62828</color>
+    <color name="progress_mid">#FFF9A825</color>
+    <color name="progress_high">#FF2E7D32</color>
+</resources>

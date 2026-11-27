@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  横屏布局（T03 实验重点）。
+  规则：文件名与竖屏版完全相同，只是放进 res/layout-land/ 目录；
+  系统检测到横屏时自动选用这一份，Java 代码一行都不用改。
+  注意：这里必须保留竖屏版里用到的全部 id，否则横屏时 findViewById 返回 null 直接崩。
+  做法：外层 LinearLayout 改成 horizontal，里面切成左右两列。
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scrollRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:padding="@dimen/padding_screen">
+
+        <!-- 左列：输入 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingEnd="@dimen/gap_mid"
+            android:paddingRight="@dimen/gap_mid">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/main_title"
+                android:textColor="@color/text_main"
+                android:textSize="@dimen/text_title"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/FieldLabel"
+                android:text="@string/label_name" />
+
+            <EditText
+                android:id="@+id/editName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_name"
+                android:importantForAutofill="no"
+                android:inputType="textPersonName" />
+
+            <TextView
+                style="@style/FieldLabel"
+                android:text="@string/label_course" />
+
+            <Spinner
+                android:id="@+id/spinnerCourse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap_mid"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/label_coursework"
+                    android:textColor="@color/text_sub"
+                    android:textSize="@dimen/text_label" />
+
+                <TextView
+                    android:id="@+id/textCourseworkValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/primary"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/seekCoursework"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="80" />
+
+            <TextView
+                style="@style/FieldLabel"
+                android:text="@string/label_midterm" />
+
+            <EditText
+                android:id="@+id/editMidterm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_midterm"
+                android:importantForAutofill="no"
+                android:inputType="numberDecimal" />
+
+            <TextView
+                style="@style/FieldLabel"
+                android:text="@string/label_final" />
+
+            <EditText
+                android:id="@+id/editFinal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_final"
+                android:importantForAutofill="no"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <!-- 右列：选项 + 按钮 + Fragment 容器 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/FieldLabel"
+                android:text="@string/label_scale" />
+
+            <RadioGroup
+                android:id="@+id/radioScale"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/radioScale100"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/scale_100" />
+
+                <RadioButton
+                    android:id="@+id/radioScale4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/scale_4" />
+
+                <RadioButton
+                    android:id="@+id/radioScale5"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/scale_5" />
+            </RadioGroup>
+
+            <CheckBox
+                android:id="@+id/checkBonus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/bonus_label" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="@string/switch_detail" />
+
+            <LinearLayout
+                android:id="@+id/layoutDetail"
+                style="@style/CardBox"
+                android:visibility="visible">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/detail_weights"
+                    android:textColor="@color/text_sub"
+                    android:textSize="@dimen/text_label" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/textTip"
+                style="@style/CardBox"
+                android:text="@string/tip_long_press"
+                android:textColor="@color/primary"
+                android:textSize="@dimen/text_label" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap_mid"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnCalc"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    android:text="@string/btn_calc" />
+
+                <Button
+                    android:id="@+id/btnHistory"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/gap_small"
+                    android:layout_weight="1"
+                    android:text="@string/btn_history" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnAbout"
+                style="?android:attr/buttonBarButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/btn_about" />
+
+            <ProgressBar
+                android:id="@+id/progressCalc"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                android:visibility="gone" />
+
+            <FrameLayout
+                android:id="@+id/fragmentContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap_small" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

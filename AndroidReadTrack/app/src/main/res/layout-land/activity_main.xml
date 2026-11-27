@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  B5-5 横屏布局。
+
+  这个文件放在 res/layout-land/ 下，文件名必须和竖屏那份**完全一样**
+  （都叫 activity_main.xml）。系统会在横屏时自动挑这一份，Java 代码一行都不用改，
+  setContentView(R.layout.activity_main) 自己就找到对的那个。
+  前端类比：相当于 CSS 的 @media (orientation: landscape)，
+  只不过 Android 是「换一整个文件」而不是「覆盖几条样式」。
+
+  【最重要的一条】横竖屏两份布局里的 android:id 必须一模一样。
+  MainActivity 里的 findViewById(R.id.xxx) 在两种朝向下都会执行，
+  横屏布局里少一个 id，findViewById 就返回 null，下一次调用它的方法立刻 NPE。
+  而且这个崩溃只在横屏时出现 —— 竖屏测过了也没用，必须真的转一次屏幕。
+
+  题目要求横屏「左右分栏」：左边输入项、右边按钮与建议入口，
+  而不是把竖屏布局拉长。做法是根布局 orientation="horizontal"，
+  两个子容器各占 layout_weight="1"（宽度写 0dp），于是正好一人一半。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    tools:context=".MainActivity">
+
+    <!-- ===== 左栏：全部输入项 ===== -->
+    <ScrollView
+        android:id="@+id/BookTrackContainer"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_medium">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/header_background"
+                android:gravity="center"
+                android:paddingTop="@dimen/space_small"
+                android:paddingBottom="@dimen/space_small"
+                android:text="@string/main_title"
+                android:textColor="@color/white"
+                android:textSize="@dimen/text_size_body"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_small"
+                android:text="@string/label_book_name"
+                android:textSize="@dimen/text_size_label"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/BookNameSearchInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_book_name"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:textSize="@dimen/text_size_body" />
+
+            <!--
+              横屏这一行改用 TableLayout（竖屏那份用的是 ConstraintLayout chain）：
+              横屏左右分栏之后每栏只剩一半宽度，再塞两个并排输入框会很挤，
+              所以改成「标签一列、输入框一列」上下两行更清楚。
+              这正好也说明一件事：同一个需求在不同朝向下，最优的容器可能不一样。
+            -->
+            <TableLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_small"
+                android:stretchColumns="1">
+
+                <TableRow>
+
+                    <TextView
+                        android:id="@+id/BookPageTotalLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:paddingEnd="@dimen/space_small"
+                        android:text="@string/label_total_pages"
+                        android:textSize="@dimen/text_size_label"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/BookPageTotalInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/hint_pages"
+                        android:imeOptions="actionNext"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:textSize="@dimen/text_size_body" />
+                </TableRow>
+
+                <TableRow>
+
+                    <TextView
+                        android:id="@+id/BookPageFinishLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:paddingEnd="@dimen/space_small"
+                        android:text="@string/label_read_pages"
+                        android:textSize="@dimen/text_size_label"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/BookPageFinishInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/hint_pages"
+                        android:imeOptions="actionDone"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:textSize="@dimen/text_size_body" />
+                </TableRow>
+
+                <TableRow>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top"
+                        android:paddingEnd="@dimen/space_small"
+                        android:text="@string/label_note"
+                        android:textSize="@dimen/text_size_label"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/BookPageNotesInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top|start"
+                        android:hint="@string/hint_note"
+                        android:importantForAutofill="no"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minLines="2"
+                        android:scrollHorizontally="false"
+                        android:textSize="@dimen/text_size_body" />
+                </TableRow>
+            </TableLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="@dimen/space_small">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="@dimen/space_small"
+                    android:text="@string/label_rating"
+                    android:textSize="@dimen/text_size_label"
+                    android:textStyle="bold" />
+
+                <!--
+                  RatingBar 仍然给 wrap_content，绝不塞进带 weight 的格子里。
+                  它是 ProgressBar 家族，星星条有固有宽度；父容器给一个更窄的
+                  EXACTLY 宽度时它会服从父容器，星星条被从右边裁掉，看起来就「少一颗星」。
+                -->
+                <RatingBar
+                    android:id="@+id/BookPageRating"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:numStars="5"
+                    android:stepSize="1" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="@dimen/space_small"
+                    android:text="@string/label_finished"
+                    android:textSize="@dimen/text_size_label"
+                    android:textStyle="bold" />
+
+                <CheckBox
+                    android:id="@+id/BookPageFinished"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_small"
+                android:text="@string/label_category"
+                android:textSize="@dimen/text_size_label"
+                android:textStyle="bold" />
+
+            <!--
+              【坑】RadioButton 必须是 RadioGroup 的**直接子级**。
+              RadioGroup 靠监听「自己被 addView 了一个 child」来登记单选按钮，
+              如果把 RadioButton 套进一层 LinearLayout 再放进去，RadioGroup 根本不知道它们存在：
+              互斥失效（可以同时选中好几个）、getCheckedRadioButtonId() 返回 -1。
+              而且这一切**不报错**，只是行为不对 —— 布局层级里最难查的一类 bug。
+              想要两列排布，就得自己用 RadioGroup 之外的方式管理互斥，不值得。
+              横屏这一栏本来就在 ScrollView 里，竖排四个完全放得下。
+            -->
+            <RadioGroup
+                android:id="@+id/bookCategory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/radio_TECH"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/category_tech"
+                    android:textSize="@dimen/text_size_label" />
+
+                <RadioButton
+                    android:id="@+id/radio_NOVEL"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/category_novel"
+                    android:textSize="@dimen/text_size_label" />
+
+                <RadioButton
+                    android:id="@+id/radio_ART"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/category_art"
+                    android:textSize="@dimen/text_size_label" />
+
+                <RadioButton
+                    android:id="@+id/radio_PROGRAMMING"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/category_programming"
+                    android:textSize="@dimen/text_size_label" />
+            </RadioGroup>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ===== 右栏：状态文字 + 继续阅读 + 三个按钮 ===== -->
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_medium">
+
+            <TextView
+                android:id="@+id/session_count_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/text_size_label"
+                tools:text="Saved 0 book(s) in this session" />
+
+            <TextView
+                android:id="@+id/last_advice_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/last_advice_none"
+                android:textSize="@dimen/text_size_label" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_medium"
+                android:text="@string/continue_reading_title"
+                android:textSize="@dimen/text_size_body"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/continue_reading_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/continue_reading_empty"
+                android:textSize="@dimen/text_size_label" />
+
+            <LinearLayout
+                android:id="@+id/continue_reading_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/btn_save"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:text="@string/btn_save" />
+
+            <Button
+                android:id="@+id/btn_shelf"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/btn_shelf" />
+
+            <Button
+                android:id="@+id/btn_advices"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_medium"
+                android:text="@string/btn_advice" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</LinearLayout>

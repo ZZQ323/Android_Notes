@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  本地化（T04 实验）：只要目录名加上语言限定符 values-zh，
+  系统语言是中文时就会自动优先用这里的字符串，缺的 key 回落到默认 values/strings.xml。
+  查找顺序：values-zh-rCN → values-zh → values（默认）。
+-->
+<resources>
+
+    <string name="app_name">总评计算器</string>
+    <string name="dialog_ok">确定</string>
+    <string name="dialog_cancel">取消</string>
+    <string name="dialog_delete">删除</string>
+    <string name="demo_name">陈大文</string>
+
+    <string name="main_title">课程总评计算器</string>
+    <string name="main_subtitle" formatted="false">平时 30% + 期中 30% + 期末 40%</string>
+    <string name="label_name">学生姓名</string>
+    <string name="hint_name">请输入姓名</string>
+    <string name="label_course">课程</string>
+    <string name="label_coursework">平时分（30%）</string>
+    <string name="format_coursework_value">%1$d 分</string>
+    <string name="label_midterm">期中考（30%）</string>
+    <string name="hint_midterm">0 - 100</string>
+    <string name="label_final">期末考（40%）</string>
+    <string name="hint_final">0 - 100</string>
+    <string name="label_scale">评分制</string>
+    <string name="scale_100">百分制</string>
+    <string name="scale_4">4.0 制</string>
+    <string name="scale_5">5.0 制</string>
+    <string name="bonus_label">课外加分（+5）</string>
+    <string name="switch_detail">显示权重明细</string>
+    <string name="detail_weights">平时 x 0.30 + 期中 x 0.30 + 期末 x 0.40，上限 100 分。</string>
+    <string name="tip_long_press">长按这里弹出快捷菜单（Context Menu）</string>
+    <string name="btn_calc">计算总评</string>
+    <string name="btn_history">历史记录</string>
+    <string name="btn_about">关于（Fragment）</string>
+
+    <string name="err_name">请输入姓名</string>
+    <string name="err_empty">分数不能为空</string>
+    <string name="err_range">分数必须在 0 到 100 之间</string>
+    <string name="err_number">分数必须是数字</string>
+    <string name="toast_fill_demo">已填入示范数据</string>
+    <string name="toast_cleared_input">已清空输入</string>
+    <string name="toast_cleared_all">已删除全部记录</string>
+    <string name="toast_deleted">记录已删除</string>
+    <string name="toast_long_press_item">长按事件已处理，等级 = %1$s</string>
+
+    <string name="title_result">总评结果</string>
+    <string name="format_name_course">%1$s · %2$s</string>
+    <string name="format_total">总评分数：%1$.1f</string>
+    <string name="format_grade">等级：%1$s</string>
+    <string name="result_detail_title">计算明细</string>
+    <string name="format_detail_coursework">平时分 %1$.1f x 30%% = %2$.1f</string>
+    <string name="format_detail_midterm">期中考 %1$.1f x 30%% = %2$.1f</string>
+    <string name="format_detail_final">期末考 %1$.1f x 40%% = %2$.1f</string>
+    <string name="format_detail_bonus">课外加分 = %1$.1f</string>
+    <string name="msg_saved">已写入 SQLite 历史记录</string>
+    <string name="btn_share">分享结果</string>
+    <string name="btn_back">返回</string>
+    <string name="share_subject">我的课程总评</string>
+    <string name="share_chooser_title">分享到</string>
+    <string name="format_share_text">%1$s 在 %2$s 的总评是 %3$.1f 分（%4$s）。</string>
+    <string name="badge_desc">结果图示</string>
+    <string name="dialog_back_title">返回主页</string>
+    <string name="dialog_back_msg">确定离开结果页并返回主界面吗？</string>
+
+    <string name="title_history">历史记录</string>
+    <string name="format_record_count">共 %1$d 条记录，平均分 %2$.1f</string>
+    <string name="history_empty">还没有记录，先回主页算一笔吧。</string>
+    <string name="chart_empty">暂无图表数据</string>
+    <string name="btn_clear_all">清空全部记录</string>
+    <string name="btn_back_main">返回主页</string>
+    <string name="dialog_clear_title">清空历史</string>
+    <string name="dialog_clear_msg">确定删除 SQLite 里的全部记录吗？此操作不可恢复。</string>
+    <string name="dialog_record_title">%1$s 的记录</string>
+    <string name="item_index_label">第 %1$s 条</string>
+
+    <string name="menu_history">历史记录</string>
+    <string name="menu_about">关于</string>
+    <string name="menu_api_doc">打开 API 文档</string>
+    <string name="ctx_fill_demo">填入示范数据</string>
+    <string name="ctx_clear_input">清空输入</string>
+
+    <string name="about_title">关于本 App</string>
+    <string name="about_content">GradeCalc 是为 EE5415 上机考试准备的练习工程。\n\n它覆盖了：Activity 生命周期、XML 布局、findViewById、点击与长按事件、Spinner、SeekBar、RadioGroup、CheckBox、SwitchCompat、输入校验、Toast/Snackbar/AlertDialog、显式与隐式 Intent、Options Menu 与 Context Menu、SharedPreferences、SQLiteOpenHelper、RecyclerView 与 Adapter/ViewHolder、自定义 View 的 onDraw 画布绘图、Fragment 事务、Handler 加 Executor 多线程，以及横屏布局与多语言本地化。</string>
+    <string name="btn_close_fragment">关闭</string>
+
+</resources>

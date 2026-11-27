@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BMI 计算器</string>
+
+    <!-- Input section -->
+    <string name="title_inputs">您的信息</string>
+    <string name="hint_height">身高 (厘米)</string>
+    <string name="hint_weight">体重 (公斤)</string>
+    <string name="hint_age">年龄 (岁)</string>
+    <string name="label_gender">性别</string>
+    <string name="gender_male">男</string>
+    <string name="gender_female">女</string>
+    <string name="btn_calculate">计算 BMI</string>
+
+    <!-- Errors -->
+    <string name="err_height">请输入有效的身高</string>
+    <string name="err_weight">请输入有效的体重</string>
+    <string name="err_age">请输入有效的年龄 (6–120)</string>
+    <string name="err_gender">请选择性别</string>
+
+    <!-- Result section -->
+    <string name="title_result_adult">成人结果 (BMI 图表)</string>
+    <string name="title_result_child">儿童结果 (年龄 BMI 图表)</string>
+    <string name="bmi_value_format">您的 BMI: %1$.1f kg/m²</string>
+    <string name="child_subtitle_format">%1$s，%2$d 岁 — 年龄 BMI 百分位图表</string>
+    <string name="adult_subtitle">WHO 西太平洋地区亚洲成人参考标准 (19 岁以上)</string>
+
+    <!-- Category names -->
+    <string name="cat_severely_underweight">严重体重不足</string>
+    <string name="cat_underweight">体重不足</string>
+    <string name="cat_normal">正常范围</string>
+    <string name="cat_overweight">超重</string>
+    <string name="cat_severely_overweight">严重超重</string>
+    <string name="cat_obese">肥胖</string>
+
+    <!-- Category advice -->
+    <string name="advice_severely_underweight">严重低于健康范围。请咨询医生。</string>
+    <string name="advice_underweight">低于健康范围。考虑均衡饮食，必要时就医。</string>
+    <string name="advice_normal">很好！您处于健康范围。</string>
+    <string name="advice_overweight">高于健康范围。有中度健康风险。</string>
+    <string name="advice_severely_overweight">严重高于健康范围。请咨询医生。</string>
+    <string name="advice_obese">心脏病、糖尿病等疾病的高风险。</string>
+
+    <!-- Warning banner -->
+    <string name="warning_severe">⚠ 警告 — 检测到严重体重状态。强烈建议寻求医疗建议。</string>
+
+    <!-- Reference tables shown in the result cards -->
+    <string name="ref_adult_title">成人 BMI 图表 (亚洲成人)</string>
+    <string name="ref_adult_body">肥胖: ≥ 25\n超重: 23.0 – 24.9\n正常: 18.5 – 22.9\n体重不足: &lt; 18.5</string>
+    <string name="ref_child_title">儿童 BMI 年龄图表 (6–18 岁)</string>
+    <string name="ref_child_body">严重超重: ≥ 97 百分位\n超重: 90 – &lt;97 百分位\n正常体重: 5 – &lt;90 百分位\n体重不足: 3 – &lt;5 百分位\n严重体重不足: &lt; 3 百分位</string>
+
+    <!-- Menu items -->
+    <string name="menu_about">关于</string>
+    <string name="menu_reset">重置</string>
+    <string name="menu_help">帮助</string>
+    <string name="menu_settings">设置</string>
+    
+    <!-- Context menu -->
+    <string name="context_clear">清除此字段</string>
+    <string name="context_paste">粘贴</string>
+    
+    <!-- About dialog -->
+    <string name="about_title">关于 BMI 计算器</string>
+    <string name="about_message">BMI 计算器 v1.0\n\n作业 03 - MVP 架构\n\n支持成人和儿童 BMI 评估。</string>
+</resources>

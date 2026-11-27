@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ============ 通用 ============ -->
+    <string name="app_name">GradeCalc</string>
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_delete">Delete</string>
+    <string name="demo_name">Peter Chan</string>
+
+    <!-- ============ 主界面 ============ -->
+    <string name="main_title">Course Grade Calculator</string>
+    <!-- formatted="false"：这条字符串里有多个裸 % 号，声明它「不是格式化模板」，
+         否则 aapt 会警告 Multiple substitutions specified in non-positional format -->
+    <string name="main_subtitle" formatted="false">Coursework 30% + Midterm 30% + Final 40%</string>
+    <string name="label_name">Student name</string>
+    <string name="hint_name">Enter your name</string>
+    <string name="label_course">Course</string>
+    <string name="label_coursework">Coursework (30%)</string>
+    <string name="format_coursework_value">%1$d pts</string>
+    <string name="label_midterm">Midterm exam (30%)</string>
+    <string name="hint_midterm">0 - 100</string>
+    <string name="label_final">Final exam (40%)</string>
+    <string name="hint_final">0 - 100</string>
+    <string name="label_scale">Grading scale</string>
+    <string name="scale_100">Percentage</string>
+    <string name="scale_4">4.0 scale</string>
+    <string name="scale_5">5.0 scale</string>
+    <string name="bonus_label">Extra credit (+5)</string>
+    <string name="switch_detail">Show weight breakdown</string>
+    <string name="detail_weights">Coursework x 0.30 + Midterm x 0.30 + Final x 0.40, capped at 100.</string>
+    <string name="tip_long_press">Long press here for quick actions (Context Menu)</string>
+    <string name="btn_calc">Calculate</string>
+    <string name="btn_history">History</string>
+    <string name="btn_about">About (Fragment)</string>
+
+    <!-- ============ 校验与提示 ============ -->
+    <string name="err_name">Please enter a name</string>
+    <string name="err_empty">Score is required</string>
+    <string name="err_range">Score must be between 0 and 100</string>
+    <string name="err_number">Score must be a number</string>
+    <string name="toast_fill_demo">Demo values filled in</string>
+    <string name="toast_cleared_input">Inputs cleared</string>
+    <string name="toast_cleared_all">All records deleted</string>
+    <string name="toast_deleted">Record deleted</string>
+    <string name="toast_long_press_item">Long press handled, grade = %1$s</string>
+
+    <!-- ============ 结果页 ============ -->
+    <string name="title_result">Result</string>
+    <string name="format_name_course">%1$s · %2$s</string>
+    <string name="format_total">Total score: %1$.1f</string>
+    <string name="format_grade">Grade: %1$s</string>
+    <string name="result_detail_title">Breakdown</string>
+    <string name="format_detail_coursework">Coursework %1$.1f x 30%% = %2$.1f</string>
+    <string name="format_detail_midterm">Midterm %1$.1f x 30%% = %2$.1f</string>
+    <string name="format_detail_final">Final %1$.1f x 40%% = %2$.1f</string>
+    <string name="format_detail_bonus">Extra credit = %1$.1f</string>
+    <string name="msg_saved">Saved into SQLite history</string>
+    <string name="btn_share">Share</string>
+    <string name="btn_back">Back</string>
+    <string name="share_subject">My course grade</string>
+    <string name="share_chooser_title">Share via</string>
+    <string name="format_share_text">%1$s scored %3$.1f (%4$s) in %2$s.</string>
+    <string name="badge_desc">Result badge</string>
+    <string name="dialog_back_title">Go back</string>
+    <string name="dialog_back_msg">Discard this result screen and go back to the main page?</string>
+
+    <!-- ============ 历史页 ============ -->
+    <string name="title_history">History</string>
+    <string name="format_record_count">%1$d records, average %2$.1f</string>
+    <string name="history_empty">No records yet. Calculate one on the main page first.</string>
+    <string name="chart_empty">No chart data</string>
+    <string name="btn_clear_all">Clear all records</string>
+    <string name="btn_back_main">Back to main</string>
+    <string name="dialog_clear_title">Clear history</string>
+    <string name="dialog_clear_msg">Delete every record in SQLite? This cannot be undone.</string>
+    <string name="dialog_record_title">Record of %1$s</string>
+    <string name="item_index_label">#%1$s</string>
+
+    <!-- ============ 菜单 ============ -->
+    <string name="menu_history">History</string>
+    <string name="menu_about">About</string>
+    <string name="menu_api_doc">Open API reference</string>
+    <string name="ctx_fill_demo">Fill demo values</string>
+    <string name="ctx_clear_input">Clear inputs</string>
+
+    <!-- ============ 关于 Fragment ============ -->
+    <string name="about_title">About this app</string>
+    <string name="about_content">GradeCalc is a practice project for the EE5415 programming test.\n\nIt covers: Activity lifecycle, XML layouts, findViewById, click/long-press listeners, Spinner, SeekBar, RadioGroup, CheckBox, SwitchCompat, input validation, Toast/Snackbar/AlertDialog, explicit and implicit Intents, Options Menu and Context Menu, SharedPreferences, SQLite via SQLiteOpenHelper, RecyclerView with Adapter and ViewHolder, a custom View drawing with Canvas in onDraw, Fragment transactions, Handler plus Executor threading, and landscape layout with localization.</string>
+    <string name="btn_close_fragment">Close</string>
+
+</resources>

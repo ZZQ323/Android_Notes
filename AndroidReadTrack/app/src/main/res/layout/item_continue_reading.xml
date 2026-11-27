@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  主页「继续阅读」区的一行（B4-4 的界面落点）。
+
+  为什么不直接 new TextView(this) 然后 addView？
+  可以，但那样字号、颜色、点击水波纹、内边距全都要在 Java 里一行行 set，
+  而且切换深色模式 / 切换语言时容易漏。用布局文件 inflate 出来，
+  样式和结构都留在 XML 里，Java 只负责填文字和挂点击 —— 和 RecyclerView 的 item 是同一个道理。
+-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/continue_item_text"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:paddingTop="@dimen/space_small"
+    android:paddingBottom="@dimen/space_small"
+    android:textSize="@dimen/text_size_label"
+    tools:text="The Pragmatic Programmer - 42%" />

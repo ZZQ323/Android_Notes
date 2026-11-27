@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A5 的建议页。故意用最简单的 LinearLayout(vertical)：
+  这一页只有 4 个控件从上到下排，用 ConstraintLayout 是给自己找麻烦。
+  选容器的判断标准就一句：需要「并排 / 等宽 / 对齐到某个兄弟控件」才用 ConstraintLayout，
+  单纯从上往下堆就用 LinearLayout。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/advice_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="@dimen/space_medium"
+    tools:context=".AdviceActivity">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/header_background"
+        android:gravity="center"
+        android:paddingTop="@dimen/space_medium"
+        android:paddingBottom="@dimen/space_medium"
+        android:text="@string/advice_title"
+        android:textColor="@color/white"
+        android:textSize="@dimen/text_size_title"
+        android:textStyle="bold" />
+
+    <!-- 书名 + 进度百分比，文字在 Java 里用占位符资源填 -->
+    <TextView
+        android:id="@+id/advice_meta_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/space_medium"
+        android:textSize="@dimen/text_size_body"
+        android:textStyle="bold"
+        tools:text="The Pragmatic Programmer - 42% read" />
+
+    <TextView
+        android:id="@+id/advice_body_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/space_small"
+        android:textSize="@dimen/text_size_body"
+        tools:text="Advice goes here." />
+
+    <Button
+        android:id="@+id/btn_done"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_medium"
+        android:text="@string/btn_done" />
+
+</LinearLayout>

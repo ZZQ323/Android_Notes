@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ReadTrack">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          A5-1：新建的 Activity 必须在这里注册，否则 startActivity 时直接抛
+          ActivityNotFoundException —— 机考第一号事故。
+          注意这里没有声明任何「配置变更由我自己处理」的属性，也没有锁屏幕方向：
+          A4-3 要求旋转必须走正规的保存/恢复流程，声明那个属性等于绕过考点。
+          exported=false：这个页面只给自己的 App 用，不对外暴露。
+        -->
+        <activity
+            android:name=".AdviceActivity"
+            android:exported="false" />
+
+        <!--
+          B2 书架列表页。同样是 exported=false：只给自己的 App 用，不对外暴露。
+          这里也没有声明任何「配置变更由我自己处理」的属性、没有锁屏幕方向，
+          所以横屏时系统会走 res/layout-land/activity_main.xml 那套布局（B5-5）。
+        -->
+        <activity
+            android:name=".BookListActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>

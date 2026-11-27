@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  B2 书架列表页。
+
+  结构：上面是固定的统计区（三行文字），下面是 RecyclerView 吃掉剩余全部高度。
+  「吃掉剩余高度」靠的是 layout_height="0dp" + layout_weight="1"：
+  0dp 表示「这一维我自己不决定，交给 weight 分配」，weight=1 表示「剩下的都给我」。
+  如果写成 wrap_content + weight，系统会先按内容量一次，再把** leftover **分一次，
+  列表短的时候看不出问题，列表一长就会被顶出去 —— 这是 weight 最经典的坑。
+
+  前端类比：flex 容器里 flex: 1 1 auto + min-height: 0 那一套。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/book_list_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="@dimen/space_medium"
+    tools:context=".BookListActivity">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/header_background"
+        android:gravity="center"
+        android:paddingTop="@dimen/space_medium"
+        android:paddingBottom="@dimen/space_medium"
+        android:text="@string/book_list_title"
+        android:textColor="@color/white"
+        android:textSize="@dimen/text_size_title"
+        android:textStyle="bold" />
+
+    <!-- B4-1 / B4-2：总数与平均评分，两个数字都是从数据库聚合查出来的，不在 Java 里遍历算 -->
+    <TextView
+        android:id="@+id/stats_summary_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/space_small"
+        android:textSize="@dimen/text_size_label"
+        android:textStyle="bold"
+        tools:text="Total 3 book(s), average rating 4.3" />
+
+    <!-- B4-3：GROUP BY category 的结果，四个分类各一行 -->
+    <TextView
+        android:id="@+id/stats_category_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/text_size_label"
+        tools:text="Technology: 2\nNovel: 1" />
+
+    <!-- B4-5：当前是否处于搜索过滤状态。没在搜索时隐藏 -->
+    <TextView
+        android:id="@+id/search_state_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/text_size_label"
+        android:textStyle="italic"
+        android:visibility="gone"
+        tools:text="Filtered by: android"
+        tools:visibility="visible" />
+
+    <!--
+      B2-1：必须是 androidx.recyclerview.widget.RecyclerView 这个全限定名。
+      不许用 ListView（题目明确禁止），也不许用一堆 TextView 拼。
+      RecyclerView 自己不知道数据、也不知道怎么画一行，
+      这两件事分别交给 Adapter（数据 + 绑定）和 item 布局（一行长什么样）。
+    -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/book_recycler_view"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_small"
+        android:layout_weight="1"
+        android:scrollbars="vertical"
+        tools:itemCount="3"
+        tools:listitem="@layout/item_book" />
+
+    <!-- B2-1：空列表提示。有数据时由 Java 设为 GONE -->
+    <TextView
+        android:id="@+id/shelf_empty_text"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="@string/shelf_empty"
+        android:textSize="@dimen/text_size_body"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+</LinearLayout>

@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A2 要求的两种容器都在这一个文件里：
+    · 外层 LinearLayout（vertical）  —— 长表单靠它垂直堆叠，左边自动对齐
+    · 内层 ConstraintLayout          —— 只用来做「总页数 / 已读页数」并排等宽那一行
+    · 内层 TableLayout               —— 备注那一行（标签一列、输入框一列）
+  经验：ConstraintLayout 适合「一小簇」控件，长表单别用它，否则每个 label 都要单独约束，
+        而且 label 宽度各不相同 → 输入框起点各不相同 → 看起来对不齐（你踩过的坑）。
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <!--
+      0dp = MATCH_CONSTRAINT：尺寸不由内容决定，由约束决定。
+      它生效的前提是「这个方向两头都有约束」——下面上下左右四条约束齐全，
+      所以 ScrollView 正好填满父容器。只给一头约束，宽度会算成 0，控件直接消失。
+    -->
+    <ScrollView
+        android:id="@+id/BookTrackContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_medium">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/header_background"
+                android:gravity="center"
+                android:paddingTop="@dimen/space_medium"
+                android:paddingBottom="@dimen/space_medium"
+                android:text="@string/main_title"
+                android:textColor="@color/white"
+                android:textSize="@dimen/text_size_title"
+                android:textStyle="bold" />
+
+            <!-- A4：这个计数是内存里的变量，不是控件状态，框架不会帮你存，必须自己 putInt。
+                 文字在 Java 里用 getString(R.string.session_saved_count, savedCount) 填，
+                 因为它带 %1$d 占位符，XML 里写死会显示成 "%1$d"。 -->
+            <TextView
+                android:id="@+id/session_count_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_small"
+                android:textSize="@dimen/text_size_label"
+                tools:text="Saved 0 book(s) in this session" />
+
+            <!-- A5-6：从建议页回来后显示上一次查看的书名 -->
+            <TextView
+                android:id="@+id/last_advice_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/last_advice_none"
+                android:textSize="@dimen/text_size_label" />
+
+            <!-- ===== B4-4「继续阅读」区 =====
+                 数据来源是 SQL：WHERE finished = 0 ORDER BY 进度 DESC LIMIT 5，
+                 不是在 Java 里把全部记录捞出来自己排序取前五（题目明确禁止）。
+                 这里只是一个空的 LinearLayout 容器，每行由 MainActivity 用
+                 item_continue_reading.xml inflate 出来再 addView ——
+                 最多 5 条且不滚动，用不上 RecyclerView。
+
+                 注意：横屏那份 layout-land/activity_main.xml 里必须有同样这三个 id
+                 （continue_reading_container / continue_reading_empty），
+                 否则横屏时 findViewById 返回 null，一刷新就 NPE。
+            -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_medium"
+                android:text="@string/continue_reading_title"
+                android:textSize="@dimen/text_size_body"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/continue_reading_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/continue_reading_empty"
+                android:textSize="@dimen/text_size_label" />
+
+            <LinearLayout
+                android:id="@+id/continue_reading_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- ===== 书名 ===== -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_medium"
+                android:text="@string/label_book_name"
+                android:textSize="@dimen/text_size_body"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/BookNameSearchInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_book_name"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:textSize="@dimen/text_size_body" />
+
+            <!-- ===== 总页数 / 已读页数：并排、标签在上、输入框在下、两列等宽 =====
+                 等宽靠三件事一起成立，缺一个就不等宽：
+                   1) 两个 EditText 的 layout_width 都是 0dp
+                   2) 两者互相约束成一条水平 chain（total.end→read.start，read.start→total.end）
+                   3) 两个都写 layout_constraintHorizontal_weight="1"
+                 chainStyle 写在链头（total）上。这就是 LinearLayout 里 weight 的 ConstraintLayout 版。
+            -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_small">
+
+                <TextView
+                    android:id="@+id/BookPageTotalLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_total_pages"
+                    android:textSize="@dimen/text_size_label"
+                    android:textStyle="bold"
+                    app:layout_constraintEnd_toEndOf="@id/BookPageTotalInput"
+                    app:layout_constraintStart_toStartOf="@id/BookPageTotalInput"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <EditText
+                    android:id="@+id/BookPageTotalInput"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_small"
+                    android:hint="@string/hint_pages"
+                    android:imeOptions="actionNext"
+                    android:importantForAutofill="no"
+                    android:inputType="number"
+                    android:textSize="@dimen/text_size_body"
+                    app:layout_constraintEnd_toStartOf="@id/BookPageFinishInput"
+                    app:layout_constraintHorizontal_chainStyle="spread"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/BookPageTotalLabel" />
+
+                <TextView
+                    android:id="@+id/BookPageFinishLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_read_pages"
+                    android:textSize="@dimen/text_size_label"
+                    android:textStyle="bold"
+                    app:layout_constraintEnd_toEndOf="@id/BookPageFinishInput"
+                    app:layout_constraintStart_toStartOf="@id/BookPageFinishInput"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <EditText
+                    android:id="@+id/BookPageFinishInput"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/hint_pages"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="number"
+                    android:textSize="@dimen/text_size_body"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintStart_toEndOf="@id/BookPageTotalInput"
+                    app:layout_constraintTop_toBottomOf="@id/BookPageFinishLabel" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <!-- ===== 备注：TableLayout，stretchColumns=1 让第二列吃掉剩余宽度 ===== -->
+            <TableLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_small"
+                android:stretchColumns="1">
+
+                <TableRow>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:paddingEnd="@dimen/space_small"
+                        android:text="@string/label_note"
+                        android:textSize="@dimen/text_size_label"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/BookPageNotesInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top|start"
+                        android:hint="@string/hint_note"
+                        android:importantForAutofill="no"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minLines="2"
+                        android:scrollHorizontally="false"
+                        android:textSize="@dimen/text_size_body" />
+                </TableRow>
+            </TableLayout>
+
+            <!-- ===== 评分 =====
+                 RatingBar 是 ProgressBar 家族，星星条有固有宽度。
+                 千万别把它塞进 GridLayout / 带 weight 的格子里：父容器给一个更窄的
+                 EXACTLY 宽度时它会服从父容器，星星条被从右边裁掉 —— 就是你「少一颗星」的原因。
+                 这里给它一整行 + wrap_content，谁也不裁它。
+            -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="@dimen/space_small">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="@dimen/space_small"
+                    android:text="@string/label_rating"
+                    android:textSize="@dimen/text_size_label"
+                    android:textStyle="bold" />
+
+                <RatingBar
+                    android:id="@+id/BookPageRating"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:numStars="5"
+                    android:stepSize="1" />
+            </LinearLayout>
+
+            <!-- ===== 是否已读完 ===== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="@dimen/space_small"
+                    android:text="@string/label_finished"
+                    android:textSize="@dimen/text_size_label"
+                    android:textStyle="bold" />
+
+                <CheckBox
+                    android:id="@+id/BookPageFinished"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- ===== 分类：RadioGroup 内互斥，第一个默认选中 ===== -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/space_small"
+                android:text="@string/label_category"
+                android:textSize="@dimen/text_size_label"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/bookCategory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/radio_TECH"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/category_tech"
+                    android:textSize="@dimen/text_size_body" />
+
+                <RadioButton
+                    android:id="@+id/radio_NOVEL"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/category_novel"
+                    android:textSize="@dimen/text_size_body" />
+
+                <RadioButton
+                    android:id="@+id/radio_ART"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/category_art"
+                    android:textSize="@dimen/text_size_body" />
+
+                <RadioButton
+                    android:id="@+id/radio_PROGRAMMING"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/category_programming"
+                    android:textSize="@dimen/text_size_body" />
+            </RadioGroup>
+
+            <!-- ===== 三个按钮：标签用 android:text，不是 android:hint ===== -->
+            <Button
+                android:id="@+id/btn_save"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:text="@string/btn_save" />
+
+            <Button
+                android:id="@+id/btn_shelf"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/btn_shelf" />
+
+            <Button
+                android:id="@+id/btn_advices"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_medium"
+                android:text="@string/btn_advice" />
+
+        </LinearLayout>
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

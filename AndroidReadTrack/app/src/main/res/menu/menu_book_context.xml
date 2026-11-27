@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  B3-2 / B3-5：长按列表项弹出的**上下文菜单**（ContextMenu）。
+
+  和 OptionsMenu 的区别：
+    OptionsMenu 属于整个页面，从右上角三个点出来；
+    ContextMenu 属于某一个具体的 View，长按那个 View 才出来，
+    所以处理时必须先搞清楚「用户长按的是哪一行」—— 见 BookListActivity 里的 contextMenuPosition。
+
+  上下文菜单里不要写 showAsAction，它没有标题栏可以放，写了也被忽略。
+  菜单文字必须来自这个 xml（B3-5 要求），不许在 Java 里 menu.add("删除") 硬写中文。
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/ctx_update_progress"
+        android:orderInCategory="10"
+        android:title="@string/ctx_update_progress" />
+
+    <item
+        android:id="@+id/ctx_delete"
+        android:orderInCategory="20"
+        android:title="@string/ctx_delete" />
+
+    <item
+        android:id="@+id/ctx_cancel"
+        android:orderInCategory="30"
+        android:title="@string/ctx_cancel" />
+
+</menu>

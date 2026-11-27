@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  矢量图 App 图标（≈ SVG）。放在 drawable 下、manifest 用 android:icon 引用，
+  比 mipmap 位图省事：一份文件适配所有分辨率。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#3F51B5"
+        android:pathData="M4,4h40v40H4z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,36h5V20h-5zM19,36h5V12h-5zM28,36h5V24h-5zM37,36h1V16h-1z" />
+    <path
+        android:fillColor="#FF4081"
+        android:pathData="M8,38h32v2H8z" />
+</vector>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/context_clear"
+        android:title="@string/context_clear" />
+    <item
+        android:id="@+id/context_paste"
+        android:title="@string/context_paste" />
+</menu>

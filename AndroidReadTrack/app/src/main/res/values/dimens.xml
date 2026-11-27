@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 文字一律 sp：用户在系统设置里调大字号时会跟着变大 -->
+    <dimen name="text_size_title">28sp</dimen>
+    <dimen name="text_size_body">18sp</dimen>
+    <dimen name="text_size_label">16sp</dimen>
+
+    <!-- 间距与宽高一律 dp：只跟屏幕密度有关，不跟用户的字号设置有关 -->
+    <dimen name="space_small">8dp</dimen>
+    <dimen name="space_medium">16dp</dimen>
+</resources>

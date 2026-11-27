@@ -1,0 +1,132 @@
+<resources>
+
+    <!-- ============================================================
+         A1 资源规范：界面上出现的每一个字都必须在这里有一条。
+         Java 里不许出现中/英文字面量，布局里不许写 android:text="BookTracker"。
+         这样 B5 加 values-zh 之后，一行 Java 都不用改，切系统语言整个 App 就变中文。
+
+         formatted="false" 是干什么的：
+         一条字符串里有 2 个以上占位符时，aapt 会警告「你可能忘了用位置化占位符」。
+         我们本来就写的是 %1$s / %2$d 这种带位置的形式，加上 formatted="false"
+         就是明确告诉构建工具「我知道我在干什么，别警告」。
+    ============================================================ -->
+
+    <!-- ========== 页面标题 ========== -->
+    <string name="app_name">ReadTrack</string>
+    <string name="main_title">Add a Book</string>
+    <string name="advice_title">Reading Advice</string>
+    <string name="book_list_title">My Book Shelf</string>
+
+    <!-- ========== 输入项标签 ========== -->
+    <string name="label_book_name">Book Name</string>
+    <string name="label_total_pages">Total Pages</string>
+    <string name="label_read_pages">Pages Read</string>
+    <string name="label_note">Note</string>
+    <string name="label_rating">Rating</string>
+    <string name="label_finished">Finished</string>
+    <string name="label_category">Category</string>
+
+    <!-- ========== 区块标题与空状态 ========== -->
+    <string name="continue_reading_title">Continue Reading</string>
+    <string name="continue_reading_empty">Nothing in progress yet</string>
+    <string name="shelf_empty">No records yet</string>
+    <string name="last_advice_none">No advice viewed yet</string>
+
+    <!-- ========== 输入提示 hint ========== -->
+    <string name="hint_book_name">e.g. The Pragmatic Programmer</string>
+    <string name="hint_pages">number</string>
+    <string name="hint_note">Anything worth remembering</string>
+    <string name="dialog_update_hint">New pages read</string>
+    <string name="dialog_search_hint">Keyword in title</string>
+
+    <!-- ========== 四个分类（界面上显示的名字，不是内部代号） ========== -->
+    <string name="category_tech">Technology</string>
+    <string name="category_novel">Novel</string>
+    <string name="category_art">Art</string>
+    <string name="category_programming">Programming</string>
+
+    <!-- ========== 按钮与对话框动作 ========== -->
+    <string name="btn_save">Save This Book</string>
+    <string name="btn_shelf">My Book Shelf</string>
+    <string name="btn_advice">Reading Advice</string>
+    <string name="btn_done">Done</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_mark_finished">Mark as Finished</string>
+    <string name="action_close">Close</string>
+    <string name="dialog_btn_ok">Got it</string>
+    <string name="not_implemented">Not implemented yet</string>
+
+    <!-- ========== 上下文菜单（长按列表项） ========== -->
+    <string name="ctx_update_progress">Update Progress</string>
+    <string name="ctx_delete">Delete</string>
+    <string name="ctx_cancel">Cancel</string>
+
+    <!-- ========== 选项菜单 ========== -->
+    <string name="menu_sync">Sync to Cloud</string>
+    <string name="menu_export">Export Backup</string>
+    <string name="menu_about">About</string>
+    <string name="menu_search">Search Title</string>
+    <string name="menu_show_all">Show All</string>
+    <string name="menu_clear_all">Clear All Data</string>
+
+    <!-- ========== 状态与统计（带占位符） ========== -->
+    <string name="session_saved_count">Saved %1$d book(s) in this session</string>
+    <string name="last_advice_title">Last advice viewed: %1$s</string>
+    <string name="advice_meta" formatted="false">%1$s - %2$d%% read</string>
+    <string name="stats_summary" formatted="false">Total %1$d book(s), average rating %2$.1f</string>
+    <string name="stats_category_line" formatted="false">%1$s: %2$d</string>
+    <string name="continue_reading_item" formatted="false">%1$s - %2$d%%</string>
+    <string name="item_rating_format">%1$d / 5</string>
+    <string name="item_progress_format">%1$d%%</string>
+    <string name="search_state">Filtered by: %1$s</string>
+    <string name="dialog_update_total">Total pages: %1$d</string>
+    <string name="detail_yes">Yes</string>
+    <string name="detail_no">No</string>
+    <string name="detail_note_empty">(none)</string>
+    <!-- 详情对话框正文：\n 在字符串资源里就是换行。七条信息一次性交给资源，
+         而不是在 Java 里用 + 一句句拼 —— 拼句子会让翻译无法进行。 -->
+    <string name="book_detail_body" formatted="false">Category: %1$s\nPages: %2$d / %3$d (%4$d%%)\nRating: %5$d / 5\nFinished: %6$s\nNote: %7$s</string>
+
+    <!-- ========== 校验反馈 ========== -->
+    <string name="dialog_title_invalid">Invalid Input</string>
+    <string name="error_title_empty">Book name cannot be empty or blank.</string>
+    <string name="error_total_pages">Total pages must be a number greater than 0.</string>
+    <string name="error_read_pages">Pages read must be a number.</string>
+    <string name="error_read_exceeds">Pages read cannot exceed total pages. Marked as finished for you.</string>
+    <string name="error_rating_zero">Please give at least one star.</string>
+    <string name="error_pages_invalid">Enter a number from 0 to the total pages.</string>
+    <string name="error_save_failed">Save failed. Please try again.</string>
+    <string name="unknown_book">Untitled</string>
+
+    <!-- ========== 操作结果提示 ========== -->
+    <string name="msg_saved" formatted="false">Saved %1$s - progress %2$d%%</string>
+    <string name="msg_deleted">Deleted %1$s</string>
+    <string name="msg_restored">Restored %1$s</string>
+    <string name="msg_updated" formatted="false">Updated %1$s - now %2$d%%</string>
+    <string name="msg_marked_finished">Marked %1$s as finished</string>
+    <string name="msg_cleared_all">Deleted %1$d record(s)</string>
+    <string name="msg_already_showing_all">Already showing all books</string>
+
+    <!-- ========== 对话框标题与正文 ========== -->
+    <string name="dialog_update_title">Update Pages Read</string>
+    <string name="dialog_search_title">Search by Title</string>
+    <string name="dialog_delete_title">Delete this book?</string>
+    <string name="dialog_delete_message">%1$s will be removed from the shelf.</string>
+    <string name="dialog_clear_title">Clear all data?</string>
+    <string name="dialog_clear_message">All %1$d record(s) will be deleted. This cannot be undone.</string>
+    <string name="dialog_about_title">About</string>
+    <string name="dialog_about_message" formatted="false">%1$s v%2$s\nA reading tracker built as EE5415 practice.\nPractice time spent: %3$s</string>
+    <string name="about_version">1.0</string>
+    <string name="about_practice_minutes">about 210 minutes</string>
+
+    <!-- ========== A5 建议文案：4 个分类 x 读完/没读完 = 8 种 ========== -->
+    <string name="advice_tech_reading" formatted="false">%1$s is a technical book and you are at %2$d%%. Read one chapter a day and type the code out yourself - technical books only stick when your fingers have been through them.</string>
+    <string name="advice_tech_finished">You finished %1$s. Technical knowledge decays fast: write down the three ideas you actually used, then re-read that list in a month.</string>
+    <string name="advice_novel_reading" formatted="false">%1$s is at %2$d%%. Fiction rewards long sittings - block forty minutes at a time instead of reading ten pages between other things.</string>
+    <string name="advice_novel_finished">You finished %1$s. Retell the plot in three sentences; the part you cannot retell is the part you did not really read.</string>
+    <string name="advice_art_reading" formatted="false">%1$s is at %2$d%%. Art books are visual - stop once per session and reproduce one image by hand rather than only reading about it.</string>
+    <string name="advice_art_finished">You finished %1$s. Pick one piece from it and make your own version; that is the only way an art book changes how you work.</string>
+    <string name="advice_programming_reading" formatted="false">%1$s is at %2$d%%. For programming books, put every listing into a real project - reading code without running it feels like learning but is not.</string>
+    <string name="advice_programming_finished">You finished %1$s. Now build one small thing with it and keep the book closed until you are genuinely stuck.</string>
+
+</resources>

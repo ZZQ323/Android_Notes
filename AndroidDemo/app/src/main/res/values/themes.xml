@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      主题 = 整个 App 的「全局 CSS」。
+      前端类比：Theme.Material3.DayNight ≈ 你在 main.js 里全局引入的一套 UI 框架样式 +
+      自动深色模式（prefers-color-scheme: dark）。
+      用 DayNight（带 ActionBar）版本，Options Menu 才会显示在顶部动作栏里。
+    -->
+    <style name="Base.Theme.GradeCalc" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">@color/primary</item>
+    </style>
+
+    <style name="Theme.GradeCalc" parent="Base.Theme.GradeCalc" />
+
+    <!-- 自定义 style：给一堆 TextView 复用同一套外观，等于 CSS 里的 class -->
+    <style name="FieldLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">@dimen/text_label</item>
+        <item name="android:textColor">@color/text_sub</item>
+        <item name="android:layout_marginTop">@dimen/gap_mid</item>
+    </style>
+
+    <style name="CardBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:layout_marginTop">@dimen/gap_mid</item>
+        <item name="android:padding">@dimen/gap_mid</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+</resources>

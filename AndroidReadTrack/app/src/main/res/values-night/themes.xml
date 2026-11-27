@@ -1,0 +1,11 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!--
+      深色主题。必须和 values/themes.xml 保持一致：
+      那边去掉了 NoActionBar，这边也要去掉，否则一切到深色模式菜单就消失了。
+      values-night 里的资源只在深色模式下生效，两个文件是「同一个资源的两套值」。
+    -->
+    <style name="Base.Theme.ReadTrack" parent="Theme.Material3.DayNight">
+        <!-- Customize your dark theme here. -->
+        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    </style>
+</resources>
