@@ -2,8 +2,10 @@
 
 > 面向「写过 Vue / 小程序 / H5，但没真正手搓过 Android」的人。
 > 目标：**看懂每一行在干什么，考场上能自己敲出来**。
-> 配套可编译工程：`D:\ProjectStore\AndroidDemo`（Java，全新主题 GradeCalc 课程总评计算器），
-> 本手册里出现的每个类名都能在那个工程里找到对应实现。
+> 配套可编译工程：`D:\ProjectStore\Andriod-Notes\AndroidDemo`（Java，全新主题 GradeCalc 课程总评计算器）。
+> 手册里**绝大多数**类名都能在那个工程里找到对应实现；少数几节是工程里根本没有的补充知识，
+> 已就地标注「AndroidDemo 无对应实现」——例如 §7.6 DatePickerDialog、§13.4 Room、
+> §14.4 AsyncTask、§15 网络。照着这几节去工程里翻是翻不到的。
 > 配套答疑（读完本手册后的五个疑问）：`答疑_状态_数据库_MVI_文件路径.md`
 > —— 全局状态怎么共享、`finish()`/`FLAG_ACTIVITY_CLEAR_TOP` 何时用、`query()` 七个参数与 `rawQuery` 取舍、
 > MVI 里 Handler/Reducer/ExecutorService 的区别、文件路径能不能自己指定。
@@ -81,7 +83,8 @@ AndroidDemo/                        ← 项目根（≈ 你的 npm 项目根目�
         │   ├── ResultActivity.java
         │   ├── HistoryActivity.java
         │   ├── AboutFragment.java      ← 组件
-        │   ├── GradeRecord.java        ← 数据模型（POJO）
+        │   ├── GradeRecord.java        ← 数据模型（POJO）+ 纯业务计算
+        │   ├── GradeScale.java         ← 评分制常量（SCALE_100 / SCALE_4 / SCALE_5）
         │   ├── GradeDbHelper.java      ← SQLite 封装
         │   ├── GradeAdapter.java       ← RecyclerView 适配器
         │   └── GradeBarChartView.java  ← 自定义 View
@@ -115,7 +118,9 @@ AndroidDemo/                        ← 项目根（≈ 你的 npm 项目根目�
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 权限声明（≈ 小程序 requiredPrivateInfos / 浏览器权限申请） -->
+    <!-- 权限声明（≈ 小程序 requiredPrivateInfos / 浏览器权限申请）
+         ⚠️ AndroidDemo 自己的 AndroidManifest.xml 里**没有**这一行，因为它不联网。
+         这里写出来只为演示格式；真要发网络请求才需要加（见 §15）。 -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -185,6 +190,12 @@ intent.putExtra("extra_total", 87.5);                     // 支持 int/long/dou
 startActivity(intent);                                    // ≈ router.push()
 ```
 
+> **key 要定义成目标 Activity 的 public 常量**，别在两个文件里各写一遍字面量字符串
+> （拼错一个字母不报错，只会静默取到默认值）。`AndroidDemo` 就是这么做的：
+> `ResultActivity` 顶部定义了 `EXTRA_NAME` / `EXTRA_COURSE` / `EXTRA_COURSEWORK` / `EXTRA_MIDTERM` /
+> `EXTRA_FINAL` / `EXTRA_BONUS` / `EXTRA_TOTAL` / `EXTRA_GRADE` / `EXTRA_SHOW_DETAIL` 共 9 个
+> `public static final String`，`MainActivity.openResult()` 全部引用它们，一个字面量都没写。
+
 对面接收：
 
 ```java
@@ -204,11 +215,14 @@ boolean flag  = intent.getBooleanExtra("extra_flag", false);
 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://developer.android.com/reference")));
 
 // 分享文本（≈ 调起系统分享面板）
+// 下面是 AndroidDemo ResultActivity.setupButtons() 的真实写法：三段文字全部走 string 资源
 Intent share = new Intent(Intent.ACTION_SEND);
 share.setType("text/plain");
-share.putExtra(Intent.EXTRA_SUBJECT, "我的成绩");
-share.putExtra(Intent.EXTRA_TEXT, "我考了 87.5 分");
-startActivity(Intent.createChooser(share, "分享到"));
+share.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_subject));
+share.putExtra(Intent.EXTRA_TEXT, getString(R.string.format_share_text,
+        record.getStudentName(), record.getCourse(),
+        record.getTotal(), record.getGradeLabel()));
+startActivity(Intent.createChooser(share, getString(R.string.share_chooser_title)));
 
 // 打电话 / 发短信 / 发邮件
 startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:10086")));
@@ -289,6 +303,33 @@ if (savedInstanceState != null) {
 > Bundle 只放**少量 UI 状态**（几个字符串/数字）。大数据（历史记录）放 SQLite，用户偏好放 SharedPreferences。
 > 另一种偷懒做法：Manifest 里给 Activity 加 `android:configChanges="orientation|screenSize"`，
 > 旋转时就不重建了（但要自己重写 `onConfigurationChanged`）。**考试推荐用 Bundle**，因为那是课件教的正解。
+
+**Bundle 还有一个更容易被忽略的用途：防止「旋转之后把一次性动作做两遍」。**
+`AndroidDemo` 的 `ResultActivity` 就是活例子——它在 `onCreate` 里把结果写进 SQLite，
+而旋转会重跑 `onCreate`，不加防护就会**同一条记录插两遍**。它的做法是存一个 boolean flag：
+
+```java
+private boolean savedToDb = false;
+private static final String STATE_SAVED = "state_saved";
+
+// onCreate 里
+if (savedInstanceState != null) {
+    savedToDb = savedInstanceState.getBoolean(STATE_SAVED, false);
+}
+if (!savedToDb) {
+    dbHelper.insertRecord(record);
+    savedToDb = true;
+    Snackbar.make(findViewById(R.id.resultRoot), R.string.msg_saved,
+            Snackbar.LENGTH_SHORT).show();
+}
+
+@Override protected void onSaveInstanceState(Bundle outState) {
+    super.onSaveInstanceState(outState);
+    outState.putBoolean(STATE_SAVED, savedToDb);
+}
+```
+
+凡是「在 onCreate 里做了一次就不该再做」的事（插库、发通知、扣次数），都套这个 flag 模式。
 
 ### 5.3 Fragment 生命周期（比 Activity 多三个）
 
@@ -434,22 +475,28 @@ android:layout_weight="2"             <!-- 剩余空间按权重分配（flex-gr
 取值 + 校验（T02 明确考过「空值会让 App 崩」）：
 
 ```java
+// 对应 AndroidDemo 的 MainActivity.readScore(EditText)：真实工程把这段抽成了一个方法，
+// 用「返回 -1」表示校验没过，因为期中/期末两个输入框共用同一套规则。
 String text = editFinal.getText().toString().trim();
-if (TextUtils.isEmpty(text)) {                 // 判空
-    editFinal.setError("分数不能为空");          // setError 会在输入框下方显示红字，超好用
+if (TextUtils.isEmpty(text)) {                           // 判空
+    editFinal.setError(getString(R.string.err_empty));    // setError 在输入框下方显示红字，超好用
     return;
 }
 try {
     double value = Double.parseDouble(text);
     if (value < 0 || value > 100) {
-        editFinal.setError("分数必须在 0-100 之间");
+        editFinal.setError(getString(R.string.err_range));
         return;
     }
 } catch (NumberFormatException e) {
-    editFinal.setError("请输入数字");
+    editFinal.setError(getString(R.string.err_number));
     return;
 }
 ```
+
+> 错误文案一律走 `getString(R.string.xxx)`，**不要硬写中文**。硬编码的用户可见字符串
+> 切语言时不会翻译，课件把它点名为 Bad Example（见 §18.2）。
+> AndroidDemo 的 `res/values/strings.xml` 里对应的三条是 `err_empty` / `err_range` / `err_number`。
 
 ### 7.2 Spinner：下拉选择（三步）
 
@@ -460,6 +507,8 @@ try {
     <string-array name="course_list">
         <item>EE5415 Mobile Apps Design</item>
         <item>CS5285 Intro to Cybersecurity</item>
+        <item>EE5609 Network Architecture</item>
+        <item>EE8403 ML for Signal Processing</item>
     </string-array>
 </resources>
 ```
@@ -506,14 +555,19 @@ spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
         android:layout_width="wrap_content" android:layout_height="wrap_content" />
     <RadioButton android:id="@+id/radioScale4" android:text="@string/scale_4"
         android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    <RadioButton android:id="@+id/radioScale5" android:text="@string/scale_5"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" />
 </RadioGroup>
 ```
 
 ```java
 RadioGroup group = findViewById(R.id.radioScale);
 group.setOnCheckedChangeListener((g, checkedId) -> {
-    if (checkedId == R.id.radioScale4) {          // ★ 不能用 switch(R.id.x)，见下方警告
+    // ★ 不能用 switch(R.id.x)，见下方警告。真实工程是三个分支（百分制 / 4.0 制 / 5.0 制）
+    if (checkedId == R.id.radioScale4) {
         scaleMode = GradeScale.SCALE_4;
+    } else if (checkedId == R.id.radioScale5) {
+        scaleMode = GradeScale.SCALE_5;
     } else {
         scaleMode = GradeScale.SCALE_100;
     }
@@ -522,6 +576,13 @@ group.setOnCheckedChangeListener((g, checkedId) -> {
 int id = group.getCheckedRadioButtonId();
 group.check(R.id.radioScale100);
 ```
+
+> ⚠️ **RadioButton 必须是 RadioGroup 的直接子级。**
+> `RadioGroup` 继承自 `LinearLayout`，它靠「自己被 addView 了一个 child」这个时机来登记单选按钮。
+> 如果为了排版把两个 RadioButton 套进一层内部 `LinearLayout` 再塞进 RadioGroup，
+> RadioGroup 根本不知道它们存在：**互斥静默失效**（能同时选中好几个）、
+> `getCheckedRadioButtonId()` 返回 −1，而且**不报任何错**。
+> 这是布局层级里最难查的一类 bug。想要两列排布，就老老实实竖排，或者自己管理互斥。
 
 > ⚠️ **AGP 8+ 的大坑**：`android.nonFinalResIds` 默认开启，`R.id.xxx` 不再是编译期常量，
 > `switch (id) { case R.id.a: ... }` 会**编译报错**（constant expression required）。
@@ -551,7 +612,10 @@ switchDetail.setOnCheckedChangeListener((v, isChecked) ->
 ```java
 seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
     @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-        textValue.setText(progress + " 分");     // 拖动过程中实时回调
+        // 拖动过程中实时回调。文案走 string 资源，不要硬写 "分"（见 §18.2）
+        // AndroidDemo 里这一行是：textCourseworkValue.setText(getString(R.string.format_coursework_value, progress));
+        // 对应 <string name="format_coursework_value">%1$d pts</string>
+        textCourseworkValue.setText(getString(R.string.format_coursework_value, progress));
     }
     @Override public void onStartTrackingTouch(SeekBar seekBar) { }   // 手指按下
     @Override public void onStopTrackingTouch(SeekBar seekBar) { }    // 手指松开
@@ -560,6 +624,9 @@ int value = seek.getProgress();
 ```
 
 ### 7.6 DatePickerDialog（选日期）
+
+> **AndroidDemo 无对应实现**：这一节是补充知识。工程里没有 `btnPickDate` 也没有 `textDate`，
+> 别去 `activity_main.xml` 里翻（已实测：该布局 20 个 id 里没有这两个）。
 
 ```java
 findViewById(R.id.btnPickDate).setOnClickListener(v -> {
@@ -596,6 +663,18 @@ findViewById(R.id.btnPickDate).setOnClickListener(v -> {
 
 Manifest 里 `android:theme="@style/Theme.GradeCalc"` 引用它。
 > 想没有顶部标题栏：parent 改成 `Theme.Material3.DayNight.NoActionBar`。
+>
+> ⚠️ **但这样 Options Menu 会彻底看不见**：`onCreateOptionsMenu` 照样被调用、`inflate` 照样成功、
+> 一点错都不报，只是没有 ActionBar 可以画菜单。要用 Menu 就别用 NoActionBar；
+> 非要用 NoActionBar，就得自己在布局里放一个 `Toolbar` 再 `setSupportActionBar(toolbar)`。
+> `AndroidDemo` 用的是带 ActionBar 的 `Theme.Material3.DayNight`，所以 §17 的菜单能显示。
+>
+> ⚠️ `values-night/themes.xml` 必须和 `values/themes.xml` 保持一致，
+> 否则一切到深色模式，菜单/配色就和亮色模式不一样了。
+>
+> ⚠️ 一旦有了 ActionBar，模板自带的 `EdgeToEdge.enable(this)` + 手工 insets padding
+> 会把状态栏高度算两遍，顶部多出一条空白 —— 二者只能留一个。
+>
 > **用了 AlertDialog / SwitchCompat / AppCompat 控件，theme 必须是 AppCompat 或 Material 系**，
 > 否则会崩 `You need to use a Theme.AppCompat theme`。
 
@@ -627,12 +706,17 @@ Manifest 里 `android:theme="@style/Theme.GradeCalc"` 引用它。
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/card_bg" />          <!-- 填充色 = background-color -->
-    <corners android:radius="12dp" />                 <!-- 圆角 = border-radius -->
-    <stroke android:width="1dp" android:color="@color/primary" />  <!-- 边框 = border -->
-    <padding android:left="12dp" android:top="12dp" android:right="12dp" android:bottom="12dp" />
+    <solid android:color="@color/card_bg" />                    <!-- 填充色 = background-color -->
+    <corners android:radius="@dimen/corner_radius" />           <!-- 圆角 = border-radius -->
+    <stroke android:width="1dp" android:color="@color/primary" /><!-- 边框 = border -->
+    <padding android:left="@dimen/gap_mid" android:top="@dimen/gap_mid"
+        android:right="@dimen/gap_mid" android:bottom="@dimen/gap_mid" />
 </shape>
 ```
+
+> 上面是 `AndroidDemo/res/drawable/bg_card.xml` 的**原样内容**：圆角和内边距都引用了
+> `@dimen/corner_radius` 与 `@dimen/gap_mid`，而不是写死的 dp 数值。
+> 写死也能跑，但改一次间距就得逐个文件找；抽到 `dimens.xml` 才能一处改全局生效（见 §8.5）。
 
 `android:shape` 可选：`rectangle` / `oval` / `line` / `ring`。
 
@@ -655,13 +739,21 @@ Manifest 里 `android:theme="@style/Theme.GradeCalc"` 引用它。
 </vector>
 ```
 
+> 这里只保留了第一个 `<path>`（蓝色底板）。真实的 `ic_launcher.xml` 一共**三个 path**：
+> 底板 + 白色柱子 `M10,36h5V20h-5zM19,36h5V12h-5z…` + 粉色基线 `M8,38h32v2H8z`。
+> 一个 `<vector>` 里可以放任意多个 `<path>`，后画的盖在先画的上面（和 canvas 一样）。
+
 Java 里动态换背景：
 
 ```java
 view.setBackgroundResource(R.drawable.bg_grade_pass);   // 换 drawable
 view.setBackgroundColor(Color.RED);                     // 换纯色
-imageView.setImageResource(R.drawable.bot_fit);          // ImageView 换图
+imageView.setImageResource(R.drawable.ic_launcher);     // ImageView 换图
 ```
+
+> `AndroidDemo` 的 `res/drawable/` 下只有四个文件：`bg_card.xml`、`bg_grade_pass.xml`、
+> `bg_grade_fail.xml`、`ic_launcher.xml`。写 `R.drawable.xxx` 之前先确认那个名字真的存在，
+> 否则编译期就报 `cannot find symbol`。
 
 ### 8.4 mipmap vs drawable（T04 考点）
 
@@ -717,13 +809,17 @@ protected void onCreate(Bundle savedInstanceState) {
 | 请求焦点 | `edit.requestFocus()` |
 
 `getString(R.string.format_total, 87.5)` 对应
-`<string name="format_total">总评分数：%1$.1f</string>`。
+`<string name="format_total">Total score: %1$.1f</string>` —— 这是 `values/strings.xml` 里的**默认英文**值。
+`values-zh/strings.xml` 里同一个 key 才是 `总评分数：%1$.1f`；两份文件的 key 必须一模一样，
+只有 value 换语言（见 §18.2）。
 格式化占位符：`%1$s` 字符串、`%1$d` 整数、`%1$.1f` 一位小数、`%%` 表示字面量百分号。
 如果一条字符串里有多个裸 `%` 又不用来格式化，加 `formatted="false"`：
 
 ```xml
-<string name="main_subtitle" formatted="false">平时 30% + 期中 30% + 期末 40%</string>
+<string name="main_subtitle" formatted="false">Coursework 30% + Midterm 30% + Final 40%</string>
 ```
+
+（`values-zh/strings.xml` 里同一条是 `平时 30% + 期中 30% + 期末 40%`，同样带 `formatted="false"`。）
 否则 aapt 会警告 `Multiple substitutions specified in non-positional format`。
 
 **ViewBinding（L12，可选加分项）**：`build.gradle` 里开 `buildFeatures { viewBinding true }`，
@@ -776,9 +872,18 @@ Spinner→`OnItemSelectedListener`，RecyclerView item→自己在 Adapter 里�
 Toast.makeText(this, "已保存", Toast.LENGTH_SHORT).show();     // LENGTH_SHORT / LENGTH_LONG
 
 // Snackbar：底部条，可以带一个操作按钮（Material 风格）
+// AndroidDemo 里的真实写法**不带** setAction，只有三个参数 + show()：
+//   Snackbar.make(findViewById(R.id.scrollRoot), R.string.toast_fill_demo, Snackbar.LENGTH_SHORT).show();
+// 要带按钮时，按钮文字同样必须走 string 资源，别硬写 "撤销"：
 Snackbar.make(findViewById(R.id.scrollRoot), R.string.msg_saved, Snackbar.LENGTH_SHORT)
-          .setAction("撤销", v -> undo())
+          .setAction(R.string.action_undo, v -> undo())
           .show();
+```
+
+> 上面 `R.string.msg_saved` 和 `R.id.scrollRoot` 在 AndroidDemo 里都真实存在；
+> 但 `action_undo` **不在** AndroidDemo 的 strings.xml 里（在 `AndroidReadTrack` 里有），
+> 照抄进 AndroidDemo 会编译不过。`setAction` 的第二个参数也**不能传 null**，会 NPE
+> （这一点和 `AlertDialog.setNegativeButton(…, null)` 不一样，后者是允许的）。
 
 // AlertDialog：模态弹窗，用户不点掉就不能继续
 new AlertDialog.Builder(this)                     // androidx.appcompat.app.AlertDialog
@@ -791,6 +896,21 @@ new AlertDialog.Builder(this)                     // androidx.appcompat.app.Aler
 
 > `AlertDialog` 一定要 import `androidx.appcompat.app.AlertDialog`，
 > 用成 `android.app.AlertDialog` 在 Material 主题下可能崩。
+
+> ⚠️ **带占位符的字符串不能直接传资源 id。**
+> `Toast.makeText(this, R.string.msg_restored, …)` 编译通过、运行也不崩，
+> 但屏幕上会**原样显示 `Restored %1$s`**。只要字符串里有 `%1$s` / `%2$d`，
+> 就必须先 `getString(R.string.xxx, 参数…)` 填好再传。这是静默错误，编译器抓不到。
+> `AlertDialog` 的 `setTitle` / `setMessage` 同理。
+
+> `AlertDialog` 自带标题、正文、按钮，但**没有输入框**。要让用户输入，
+> 得自己做一个布局，`inflate` 之后用 `.setView(dialogView)` 塞进去，
+> 再从 `dialogView.findViewById(...)` 拿 `EditText`。
+> `AndroidReadTrack` 的 `dialog_search.xml` / `dialog_update_progress.xml` 就是这个用法。
+> 代价是：点了「确定」对话框必然 dismiss，校验失败只能用 Toast 提示，没法「不关窗继续改」。
+
+> `setNegativeButton(…, null)` 是允许的（表示点了就关、什么都不做）；
+> 但 `Snackbar.setAction(…, null)` **不行**，点按钮时会 NPE。
 
 ---
 
@@ -927,6 +1047,9 @@ private OnItemSelectedListener listener;
     android:padding="@dimen/gap_mid">
     <TextView android:id="@+id/textItemName" ... />
     <TextView android:id="@+id/textItemTotal" ... />
+    <!-- 真实的 item_grade.xml 一共 6 个 TextView，另外四个是：
+         textItemIndex（序号）、textItemCourse（课程名）、
+         textItemGrade（等级）、textItemTime（时间戳） -->
 </LinearLayout>
 ```
 
@@ -1001,6 +1124,10 @@ public class GradeAdapter extends RecyclerView.Adapter<GradeAdapter.GradeViewHol
     }
 }
 ```
+
+> 上面为了短只留了 2 个 TextView。真实的 `GradeAdapter.GradeViewHolder` 缓存了 **6 个**
+> （`textIndex` / `textName` / `textCourse` / `textTotal` / `textGrade` / `textTime`），
+> `onBindViewHolder` 里对应 6 次 `setText`。结构一模一样，只是字段多几个。
 
 **第四步**：Activity 里装起来
 
@@ -1138,6 +1265,12 @@ public class GradeDbHelper extends SQLiteOpenHelper {
                 + "total REAL NOT NULL,"
                 + "pass_flag INTEGER NOT NULL)");  // SQLite 没有 boolean，用 0/1
     }
+```
+
+> ⚠️ 上面是**删减版**。真实的 `GradeDbHelper.onCreate()` 建了 **11 列**：
+> `id, ts, student_name, course, coursework, midterm, final_exam, bonus, total, grade_label, pass_flag`，
+> 而且每一列都用一个 `COL_XXX` 常量代替字面量字符串，`insertRecord()` 里相应地 `put` 10 个值。
+> 这里只留 5 列是为了看清套路。**你自己写的时候记住：表单上有几个字段，表里就该有几列。**
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
@@ -1220,6 +1353,9 @@ DELETE FROM grade_records WHERE name = "Peter";
 
 ### 13.4 Room（L10 教的 ORM，了解即可）
 
+> **AndroidDemo 无对应实现**：工程用的是 §13.3 的 `SQLiteOpenHelper`，`build.gradle` 里没有 Room 依赖。
+> 这一节只是为了让你看懂课件 L10 在讲什么。
+
 Room = 注解式 ORM，编译期校验 SQL，不用手写 Cursor。代价是要在 `build.gradle` 加依赖：
 
 ```groovy
@@ -1290,6 +1426,9 @@ private void startCalculate() {
             progressCalc.setVisibility(View.GONE);
             btnCalc.setEnabled(true);
             openResult(total);
+            // 真实签名有 9 个参数：
+            // openResult(name, course, coursework, midterm, finalExam, bonus, total, gradeLabel, showDetail)
+            // 因为第二屏要把整张表单的内容都显示出来，不只一个总分
         });
     });
 }
@@ -1325,6 +1464,9 @@ new Thread(() -> {
 
 ### 14.4 AsyncTask（已废弃，但考试可能问）
 
+> **AndroidDemo 无对应实现**：工程用的是 §14.2 的 `Handler` + `ExecutorService`。
+> AsyncTask 在 Android 11 起已废弃，新代码不要写，这里只为应付概念题。
+
 `AsyncTask<Params, Progress, Result>` 四个回调：
 `onPreExecute()`（UI 线程，前置）→ `doInBackground()`（后台，可 `publishProgress()`）→
 `onProgressUpdate()`（UI 线程，进度）→ `onPostExecute()`（UI 线程，收尾）。
@@ -1340,6 +1482,9 @@ Android 11 起废弃，缺点正是**没有生命周期管理**（Activity 销�
 ---
 
 ## 15. 网络（了解即可，机考基本不会考联网）
+
+> **AndroidDemo 无对应实现**：工程的 Manifest 里没有 `INTERNET` 权限，也没有任何网络代码。
+> 这一节对应的是 lab 讲义 T09（HKDConvertor），不是配套工程。
 
 ```xml
 <!-- 1) Manifest 声明权限 -->
@@ -1439,6 +1584,13 @@ protected void onDraw(Canvas canvas) {
 }
 ```
 
+> 上面是**删减版**。真实的 `GradeBarChartView` 有 **7 个 Paint**
+> （`barPaint` / `failBarPaint` / `axisPaint` / `gridPaint` / `labelPaint` / `valuePaint` / `emptyPaint`），
+> 柱宽变量叫 `barWidth`，最多画最近 `MAX_BARS = 10` 条，
+> 画柱子之前先画 Y 轴网格与刻度（0 / 25 / 50 / 75 / 100），
+> 数据为空时用 `emptyPaint` 画一句 `chart_empty` 文案然后直接 `return`。
+> 那四个常量 `PAD_LEFT=70f / PAD_RIGHT=24f / PAD_TOP=28f / PAD_BOTTOM=56f` 与上面的数值一致。
+
 **Paint 常用设置**：`setColor(int)`（`0xAARRGGBB`，前两位是透明度）、`setStrokeWidth(float)`、
 `setTextSize(float)`、`setTextAlign(Align.CENTER/LEFT/RIGHT)`、`setStyle(FILL/STROKE/FILL_AND_STROKE)`、
 `setAntiAlias(true)`。
@@ -1451,8 +1603,8 @@ protected void onDraw(Canvas canvas) {
 ### 16.4 动画（L12 末尾）
 
 ```java
-imageView.setImageResource(R.drawable.bot_fit);
-imageView.animate().scaleX(1.5f).scaleY(1.5f).setDuration(4000).start();   // 属性动画，链式调用
+// AndroidDemo ResultActivity.renderResult() 里的真实一行（badge 是 ImageView）：
+badge.animate().scaleX(1.25f).scaleY(1.25f).setDuration(600).start();   // 属性动画，链式调用
 ```
 
 三套动画系统：**View Animation**（TransitionDrawable 淡入淡出 / AnimationDrawable 逐帧 /
@@ -1477,6 +1629,8 @@ Tween 补间）、**Drawable Animation**、**Property Animation**（`android.ani
       xmlns:app="http://schemas.android.com/apk/res-auto">
     <item android:id="@+id/action_history" android:title="@string/menu_history"
           app:showAsAction="ifRoom" />      <!-- ifRoom / always / never -->
+    <item android:id="@+id/action_about" android:title="@string/menu_about"
+          app:showAsAction="never" />
     <item android:id="@+id/action_api_doc" android:title="@string/menu_api_doc"
           app:showAsAction="never" />
 </menu>
@@ -1496,6 +1650,10 @@ public boolean onOptionsItemSelected(MenuItem item) {
     int id = item.getItemId();
     if (id == R.id.action_history) {                 // ★ if-else，不要 switch（R.id 非常量）
         startActivity(new Intent(this, HistoryActivity.class));
+        return true;
+    }
+    if (id == R.id.action_about) {
+        showAboutFragment();                         // 动态挂 Fragment，见 §11.2
         return true;
     }
     if (id == R.id.action_api_doc) {
@@ -1524,8 +1682,7 @@ public void onCreateContextMenu(ContextMenu menu, View v, ContextMenu.ContextMen
 public boolean onContextItemSelected(MenuItem item) {
     int id = item.getItemId();
     if (id == R.id.ctx_fill_demo) { fillDemoValues(); return true; }
-    if (id == R.id.ctx_clear_input) { clearInputs(); return true;
-    }
+    if (id == R.id.ctx_clear_input) { clearInputs(); return true; }
     return super.onContextItemSelected(item);
 }
 ```
@@ -1749,7 +1906,7 @@ startActivity(intent);
 
 ---
 
-## 22. `D:\ProjectStore\AndroidDemo` 知识点对照表
+## 22. `D:\ProjectStore\Andriod-Notes\AndroidDemo` 知识点对照表
 
 演示工程主题：**GradeCalc 课程总评计算器**（平时 30% + 期中 30% + 期末 40%，可选加分，可切评分制）。
 和 BMI 完全不同的题材，正好模拟「考试给你一个全新主题」的情形。
@@ -1757,7 +1914,7 @@ startActivity(intent);
 | 文件 | 对应知识点 | 对应手册章节 |
 |------|-----------|--------------|
 | `app/src/main/AndroidManifest.xml` | 三个 Activity 注册、LAUNCHER 入口、exported、parentActivityName | §3 |
-| `MainActivity.java` | findViewById、7 类事件监听、输入校验、SharedPreferences、Handler+Executor、Options/Context Menu、Fragment 事务、onSaveInstanceState、生命周期日志 | §5 §7 §9 §10 §13.1 §14 §17 |
+| `MainActivity.java` | findViewById、6 类监听器（click / SeekBar / RadioGroup / CheckBox / SwitchCompat / Spinner）+ 长按上下文菜单、输入校验、SharedPreferences、Handler+Executor、Options/Context Menu、Fragment 事务、onSaveInstanceState、生命周期日志 | §5 §7 §9 §10 §13.1 §14 §17 |
 | `ResultActivity.java` | 显式 Intent 取参、SQLite 落库、隐式 Intent 分享、AlertDialog、属性动画、Snackbar | §4 §10.1 §13.3 §16.4 |
 | `HistoryActivity.java` | RecyclerView + LayoutManager、onResume 刷新、条目点击/长按、删除确认 | §12 |
 | `GradeAdapter.java` | RecyclerView.Adapter + ViewHolder + 点击回调接口 + notifyDataSetChanged | §12.2 |
@@ -1781,7 +1938,7 @@ startActivity(intent);
 | `res/values/colors.xml`、`dimens.xml` | 颜色与尺寸资源化 | §8.5 |
 
 **怎么用它复习（建议顺序）：**
-1. 先在 Android Studio 打开 `D:\ProjectStore\AndroidDemo`，Run 起来点一遍，知道每个界面能干什么。
+1. 先在 Android Studio 打开 `D:\ProjectStore\Andriod-Notes\AndroidDemo`，Run 起来点一遍，知道每个界面能干什么。
 2. 打开 `MainActivity.java`，对照本手册 §5/§7/§9/§10 逐行读，每行都能说出「这是干嘛的」。
 3. **合上工程**，自己新建一个空项目，凭记忆写一个「输入三个分数 → 算总评 → 显示」的最小版本（§20.3 骨架）。
 4. 写不出来就回来看手册，再合上重写一遍。**这一步是关键**——考试考的就是这个。
@@ -1851,6 +2008,12 @@ Linux Kernel（驱动、内存/进程管理、Binder IPC、电源管理）
 
 - **本地课件缺 L05、L06、L07、L11**（`Crouse` 目录里只有 L01-L04、L08、L09、L10、L12）。
   按课程大纲推断这几讲大概是「界面组件进阶 / 网络服务 / 其它」，考试前请去 Canvas 把缺的 PPT 下下来补看。
+  （2026-11-28 实测复核：`Crouse` 目录确为 8 个 PDF —— L01 / L02 / L03 / L04 / L8_Fragment /
+  L09_Thread / L10_Storage / L12_RecycleView，本条断言成立。）
+- **课件已经抽成纯文本，可以直接 grep**：`exam/extracted/` 下有 14 个 `.txt`
+  （8 份 Crouse 讲义 + 5 份 lab 讲义 + 1 份环境说明），由 `exam/extract_pdfs.py` 生成。
+  想知道某个 API 出现在哪一讲，搜这些 txt 比逐个打开 PDF 快得多；
+  `exam/课件覆盖对照.md` 是配套的「考点 → 哪一讲」对照表。
 - L12 明确写了 **Multimedia（音视频/相机）和 Graphics 动画「不考期末」**，机考也基本不会考，所以本手册只给了最小概览。
 - Kotlin 版本没写（你选了 Java）。Kotlin 的差别主要是：`lateinit var` / `by lazy`、`findViewById<TextView>(R.id.x)` 要写泛型、
   空安全 `?.` `!!` `?:`、`when` 代替 `switch`、协程代替 Thread。真要临时切 Kotlin，让 Android Studio 的
